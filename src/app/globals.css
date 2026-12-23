@@ -1,0 +1,318 @@
+:root {
+  --font-montserrat: "Montserrat", system-ui, sans-serif;
+  --font-poppins: "Poppins", system-ui, sans-serif;
+  --font-cormorant: "Cormorant Garamond", Georgia, serif;
+}
+
+body {
+  margin: 0;
+  background: #F8EFE8;
+  color: #3A2A21;
+  font-family: var(--font-poppins);
+}
+
+a {
+  color: #6B4F3A;
+}
+
+a:hover {
+  color: #3B2A20;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-montserrat);
+}
+
+.props {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.props > .wide {
+  grid-column: 1 / -1;
+  flex-direction: row !important;
+}
+
+.props > .wide > .pic {
+  flex: 0 0 55%;
+}
+
+@media (max-width: 900px) {
+  .props {
+    grid-template-columns: 1fr;
+  }
+  .props > .wide {
+    flex-direction: column !important;
+  }
+}
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid #A0765A;
+  outline-offset: 2px;
+}
+
+.ital {
+  font-family: var(--font-cormorant);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.track {
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+}
+
+.ticket {
+  position: relative;
+}
+
+.ticket .stub {
+  position: relative;
+  border-left: 2px dashed #D9C3B2;
+}
+
+.ticket .stub::before,
+.ticket .stub::after {
+  content: "";
+  position: absolute;
+  left: -16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #F8EFE8;
+}
+
+.ticket .stub::before {
+  top: -16px;
+}
+
+.ticket .stub::after {
+  bottom: -16px;
+}
+
+@media (max-width: 760px) {
+  .ticket .stub {
+    border-left: none;
+    border-top: 2px dashed #D9C3B2;
+  }
+  .ticket .stub::before,
+  .ticket .stub::after {
+    display: none;
+  }
+}
+
+.perf {
+  position: relative;
+  border-top: 2px dashed #D9C3B2;
+  margin: 0 18px;
+}
+
+.perf::before,
+.perf::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #F8EFE8;
+}
+
+.perf::before {
+  left: -34px;
+}
+
+.perf::after {
+  right: -34px;
+}
+
+.menubtn {
+  display: none;
+}
+
+.calday:not(:disabled):hover {
+  box-shadow: inset 0 0 0 1.5px #6B4F3A;
+}
+
+.calday:focus-visible {
+  outline: 2px solid #6B4F3A;
+  outline-offset: 1px;
+}
+
+.flink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #D9C3B2;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.flink:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 1000px) {
+  .benef {
+    flex: 1 1 40% !important;
+    border-left: none !important;
+  }
+  .pcard {
+    flex-direction: column !important;
+    align-items: center !important;
+  }
+  .pcard > .pphoto {
+    order: -1;
+    flex: none !important;
+    width: min(100%, 440px);
+  }
+  .pcard > .ticket {
+    flex: none !important;
+    width: 100% !important;
+    max-width: 820px;
+  }
+  .pcard .ticket > div {
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .calmonths {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+  .navlinks {
+    display: none !important;
+  }
+  .menubtn {
+    display: flex !important;
+  }
+  .hdrbtn {
+    padding: 0 16px !important;
+    margin-left: 2px !important;
+  }
+  .gal {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .punch {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .routeline {
+    display: none;
+  }
+  .xpimg {
+    min-height: 300px !important;
+  }
+  .pcard > .pphoto {
+    padding: 26px 16px 40px !important;
+  }
+  .pcard .ticket > div {
+    flex: 1 1 100% !important;
+  }
+  .pcard .ticket > div:first-child {
+    padding: 24px 22px !important;
+  }
+  .pcard {
+    padding: 0 16px !important;
+  }
+}
+
+.bfield:focus-within {
+  outline: 2px solid #F3DCCB;
+  outline-offset: -4px;
+  border-radius: 16px;
+}
+
+@keyframes float-photo {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+@keyframes float-stamp {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes float-seal {
+  0%, 100% {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  50% {
+    translate: 0 -7px;
+    rotate: 4deg;
+  }
+}
+
+.float-photo {
+  animation: float-photo 6s ease-in-out infinite;
+  will-change: translate;
+}
+
+.float-stamp {
+  animation: float-stamp 4.8s ease-in-out infinite;
+  will-change: translate;
+}
+
+.float-seal {
+  animation: float-seal 5.6s ease-in-out infinite;
+  will-change: translate, rotate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-photo,
+  .float-stamp,
+  .float-seal {
+    animation: none;
+  }
+}
