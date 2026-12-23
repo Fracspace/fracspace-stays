@@ -8,6 +8,7 @@ import { HomeView } from "@/components/HomeView";
 import { HotelView } from "@/components/HotelView";
 import { PassesView } from "@/components/PassesView";
 import { AccountView } from "@/components/AccountView";
+import { LegalView } from "@/components/LegalView";
 import { Modals } from "@/components/Modals";
 
 function StaysApp() {
@@ -20,6 +21,9 @@ function StaysApp() {
       {view === "hotel" && <HotelView />}
       {view === "passes" && <PassesView />}
       {view === "account" && <AccountView />}
+      {(view === "terms" || view === "privacy" || view === "cancellation") && (
+        <LegalView kind={view} />
+      )}
       <Footer />
       <Modals />
     </div>

@@ -4,7 +4,7 @@ import React from "react";
 import { useStays } from "@/context/StaysContext";
 
 export function Footer() {
-  const { goHome, goHotels, goPasses, openLogin, openHotel } = useStays();
+  const { goHome, goHotels, goPasses, goLegal, openLogin, openHotel } = useStays();
 
   return (
     <footer
@@ -420,19 +420,31 @@ export function Footer() {
             }}
           >
             <li>
-              <a className="flink" href="#">
+              <button
+                type="button"
+                className="flink"
+                onClick={() => goLegal("terms")}
+              >
                 Terms of service
-              </a>
+              </button>
             </li>
             <li>
-              <a className="flink" href="#">
+              <button
+                type="button"
+                className="flink"
+                onClick={() => goLegal("privacy")}
+              >
                 Privacy policy
-              </a>
+              </button>
             </li>
             <li>
-              <a className="flink" href="#">
+              <button
+                type="button"
+                className="flink"
+                onClick={() => goLegal("cancellation")}
+              >
                 Cancellation &amp; refund policy
-              </a>
+              </button>
             </li>
           </ul>
         </div>

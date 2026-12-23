@@ -81,6 +81,7 @@ interface StaysContextValue extends StaysState {
   goHotels: (closeMenuFirst?: boolean) => void;
   goPasses: (closeMenuFirst?: boolean) => void;
   goAccount: () => void;
+  goLegal: (v: "terms" | "privacy" | "cancellation") => void;
   openLogin: () => void;
   closeModal: () => void;
   openCal: (which: "in" | "out") => void;
@@ -259,6 +260,13 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
   const goAccount = useCallback(() => {
     patch({ view: "account", modal: null, menuOpen: false });
   }, [patch]);
+
+  const goLegal = useCallback(
+    (v: "terms" | "privacy" | "cancellation") => {
+      patch({ view: v, modal: null, menuOpen: false });
+    },
+    [patch]
+  );
 
   const openLogin = useCallback(() => {
     patch({
@@ -615,6 +623,7 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
     goHotels,
     goPasses,
     goAccount,
+    goLegal,
     openLogin,
     closeModal,
     openCal,

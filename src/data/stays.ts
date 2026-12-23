@@ -1,6 +1,13 @@
 export type HotelId = "goa" | "munnar" | "banjara" | "ou" | "abode";
 export type PassId = "escape" | "unwind" | "retreat";
-export type ViewId = "home" | "hotel" | "passes" | "account";
+export type ViewId =
+  | "home"
+  | "hotel"
+  | "passes"
+  | "account"
+  | "terms"
+  | "privacy"
+  | "cancellation";
 export type ModalId = null | "auth" | "buy" | "cal" | "roompay";
 
 export interface RoomType {
