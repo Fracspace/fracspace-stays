@@ -1,4 +1,4 @@
-export type HotelId = "goa" | "munnar" | "banjara" | "ou" | "abode";
+export type HotelId = "goa" | "munnar" | "banjara" | "ou" | "abode" | "avtara";
 export type PassId = "escape" | "unwind" | "retreat";
 export type ViewId =
   | "home"
@@ -23,7 +23,84 @@ export interface RoomType {
   count: number;
 }
 
+export interface PropertyDetail {
+  id: string;
+  slug?: string;
+  name?: string;
+  location?: string;
+  city?: string;
+  address?: string;
+  description?: string;
+  checkInLabel?: string;
+  checkOutLabel?: string;
+  fromPrice?: number;
+  bookingRules?: {
+    minNights?: number;
+    maxNights?: number;
+    maxRoomsPerBooking?: number;
+    maxAdvanceDays?: number;
+  };
+  amenities?: Array<{ label: string; icon?: string }>;
+  gallery?: Array<{ url: string }>;
+  roomTypes?: Array<{
+    id?: string;
+    name: string;
+    spec?: string | null;
+    sizeSqft?: number | null;
+    bedType?: string | null;
+    description?: string | null;
+    baseRate?: number | null;
+    maxAdults?: number;
+    maxChildren?: number;
+    amenities?: Array<{ label: string }>;
+  }>;
+  reviews?: Array<{
+    id: string;
+    name: string;
+    rating: number;
+    quote: string;
+    date?: string;
+  }>;
+  policies?: {
+    cancellation?: {
+      summary?: string | null;
+      text?: string | null;
+      rules?: Array<{
+        label: string;
+        minHoursBeforeCheckIn?: number;
+        refundPercent?: number;
+      }>;
+    } | null;
+    house?: string | null;
+    pets?: string | null;
+    children?: string | null;
+  } | null;
+  nearbyPlaces?: Array<{
+    id: string;
+    name: string;
+    distanceKm?: number | null;
+    driveMinutes?: number | null;
+    image?: string | null;
+    description?: string | null;
+  }>;
+  videoTour?: {
+    url: string;
+    thumbnail?: string | null;
+    durationSec?: number | null;
+  } | null;
+  contact?: {
+    phone?: string | null;
+    whatsapp?: string | null;
+  } | null;
+  coordinates?: {
+    lat: number;
+    lng: number;
+  } | null;
+  mapUrl?: string | null;
+}
+
 export interface Hotel {
+  apiId?: string;
   city: string;
   name: string;
   kind: string;
@@ -111,6 +188,7 @@ export const HOTELS: Record<HotelId, Hotel> = {
     ],
   },
   munnar: {
+    apiId: "6ae46d54639f102b30cdc1d4",
     city: "Munnar",
     name: "Hilltop Munnar",
     kind: "Resort · Kerala",
@@ -138,6 +216,7 @@ export const HOTELS: Record<HotelId, Hotel> = {
     ],
   },
   banjara: {
+    apiId: "6ae46d54639f102b30cdc1e5",
     city: "Hyderabad",
     name: "Dreamscape Banjara Hills",
     kind: "Hotel · Hyderabad",
@@ -186,6 +265,7 @@ export const HOTELS: Record<HotelId, Hotel> = {
     ],
   },
   ou: {
+    apiId: "6ae46d54639f102b30cdc1ef",
     city: "Hyderabad",
     name: "Dreamscape OU Colony",
     kind: "Hotel · Hyderabad",
@@ -213,6 +293,7 @@ export const HOTELS: Record<HotelId, Hotel> = {
     ],
   },
   abode: {
+    apiId: "6ae46d54639f102b30cdc1dc",
     city: "Hyderabad",
     name: "Fracspace Abode-I",
     kind: "Retreat · Hyderabad",
@@ -243,6 +324,34 @@ export const HOTELS: Record<HotelId, Hotel> = {
         prefix: "V",
         start: 1,
         count: 1,
+      },
+    ],
+  },
+  avtara: {
+    apiId: "6ae46d54639f102b30cdc1f6",
+    city: "Goa",
+    name: "Avtara Vida",
+    kind: "Apartments · Goa",
+    noun: "property",
+    place: "Calangute, Goa · [ADDRESS]",
+    about:
+      "1BHK apartments with a kitchen and balcony, around a courtyard pool near Calangute. [ONE LINE ON THE AREA AND HOW FAR THE BEACH IS]",
+    highlights: [
+      "1BHK apartments with private balconies",
+      "Equipped kitchen",
+      "Courtyard swimming pool",
+      "Near Calangute, Goa",
+    ],
+    rooms: [
+      {
+        id: "1bhk",
+        name: "1BHK Apartment",
+        cat: "any",
+        rate: 6000,
+        desc: "Air-conditioned · Kitchen & balcony · [BED TYPE · SLEEPS]",
+        prefix: "AV",
+        start: 101,
+        count: 8,
       },
     ],
   },
@@ -338,6 +447,13 @@ export const SLIDES: Array<{
     place: "Hyderabad",
     id: "banjara",
     pos: "center",
+  },
+  {
+    img: "/assets/avtaravida/DSC08420.webp",
+    name: "Avtara Vida",
+    place: "Calangute, Goa",
+    id: "avtara",
+    pos: "center 45%",
   },
 ];
 

@@ -26,7 +26,7 @@ function AutoVideo({
     if (reduceMotion) {
       el.pause();
     } else {
-      el.play().catch(() => {});
+      el.play().catch(() => { });
     }
   }, [reduceMotion]);
 
@@ -62,6 +62,7 @@ export function HotelView() {
     loggedIn,
     account,
     pass,
+    propertyDetail,
     reduceMotion,
     goHotels,
     goPasses,
@@ -75,7 +76,63 @@ export function HotelView() {
   } = useStays();
 
   const H = HOTELS[hotelId];
-  const room = H.rooms.find((r) => r.id === roomId) || H.rooms[0];
+  const detail =
+    propertyDetail && (!H.apiId || propertyDetail.id === H.apiId)
+      ? propertyDetail
+      : null;
+
+  const displayRooms =
+    detail?.roomTypes && detail.roomTypes.length > 0
+      ? detail.roomTypes.map((rt, idx) => {
+          const fallback = H.rooms[idx] || H.rooms[0];
+          const isSuite = rt.name.toLowerCase().includes("suite");
+          const parts = [
+            rt.description,
+            rt.bedType,
+            rt.sizeSqft ? `${rt.sizeSqft} sq ft` : null,
+            rt.maxAdults ? `Sleeps ${rt.maxAdults}` : null,
+          ].filter(Boolean);
+          return {
+            id: rt.id || fallback.id || `room-${idx}`,
+            name: rt.name,
+            cat: fallback.cat,
+            rate: rt.baseRate ?? fallback.rate,
+            upgrade:
+              hotelId === "banjara" && isSuite
+                ? 1500
+                : fallback.upgrade,
+            passNote: fallback.passNote,
+            desc: parts.length > 0 ? parts.join(" · ") : fallback.desc,
+            prefix: fallback.prefix,
+            start: fallback.start + idx * 100,
+            count: fallback.count,
+          };
+        })
+      : H.rooms;
+
+  const room = displayRooms.find((r) => r.id === roomId) || displayRooms[0];
+  const displayPlace = detail?.location || detail?.address || H.place;
+  const displayCity = detail?.city || H.city;
+  const displayAbout = detail?.description || H.about;
+  const displayAmenities =
+    detail?.amenities && detail.amenities.length > 0
+      ? detail.amenities
+      : H.highlights.map((hl) => ({ label: hl, icon: undefined }));
+  const displayAddress = detail?.address || H.address || "[ADDRESS]";
+  const displayCheckIn = detail?.checkInLabel || "[TIME]";
+  const displayCheckOut = detail?.checkOutLabel || "[TIME]";
+  const displayCancellation =
+    detail?.policies?.cancellation?.text ||
+    detail?.policies?.cancellation?.summary ||
+    (detail?.bookingRules
+      ? `Min ${detail.bookingRules.minNights ?? 1} night · Max ${detail.bookingRules.maxNights ?? 30} nights`
+      : "[YOUR POLICY]");
+
+  const policyItems = [
+    detail?.policies?.house ? { label: "House rules", text: detail.policies.house } : null,
+    detail?.policies?.pets ? { label: "Pets", text: detail.policies.pets } : null,
+    detail?.policies?.children ? { label: "Children", text: detail.policies.children } : null,
+  ].filter((x): x is { label: string; text: string } => x !== null);
   const left = passLeft(room.cat);
   const passUsable = left > 0;
   const activeMethod = method === "pass" && passUsable ? "pass" : "pay";
@@ -83,7 +140,7 @@ export function HotelView() {
   const diffDays = (a: string, b: string) =>
     Math.round(
       (new Date(b + "T00:00:00").getTime() - new Date(a + "T00:00:00").getTime()) /
-        86400000
+      86400000
     );
   const stayN = checkIn && checkOut ? diffDays(checkIn, checkOut) : 0;
   const nights = stayN > 0 ? stayN : 1;
@@ -92,22 +149,21 @@ export function HotelView() {
   const longOf = (isoStr: string) =>
     isoStr
       ? new Date(isoStr + "T00:00:00").toLocaleDateString("en-IN", {
-          weekday: "short",
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
       : "Add date";
 
   let stayLabel = "Pick check-in and check-out dates.";
   if (checkIn && checkOut) {
     stayLabel =
       stayN > 0
-        ? `${stayN} ${stayN === 1 ? "night" : "nights"}${
-            activeMethod === "pass"
-              ? ` · ${left} pass ${left === 1 ? "night" : "nights"} left`
-              : ""
-          }`
+        ? `${stayN} ${stayN === 1 ? "night" : "nights"}${activeMethod === "pass"
+          ? ` · ${left} pass ${left === 1 ? "night" : "nights"} left`
+          : ""
+        }`
         : "Check-out must be after check-in.";
   }
 
@@ -122,9 +178,8 @@ export function HotelView() {
   } else if (!left) {
     passOptLabel = "Use stay pass nights (none left)";
   } else {
-    passOptLabel = `Use stay pass nights · ${left} left${
-      room.upgrade ? ` · + ${inr(room.upgrade)} suite upgrade` : ""
-    }`;
+    passOptLabel = `Use stay pass nights · ${left} left${room.upgrade ? ` · + ${inr(room.upgrade)} suite upgrade` : ""
+      }`;
   }
 
   const radioStyle = (on: boolean, dis: boolean): React.CSSProperties => ({
@@ -146,9 +201,8 @@ export function HotelView() {
 
   const bookLabel =
     activeMethod === "pass"
-      ? `Book with ${nights} ${nights === 1 ? "pass night" : "pass nights"}${
-          room.upgrade ? ` + ${inr(room.upgrade)}` : ""
-        }`
+      ? `Book with ${nights} ${nights === 1 ? "pass night" : "pass nights"}${room.upgrade ? ` + ${inr(room.upgrade)}` : ""
+      }`
       : "Continue to payment";
 
   return (
@@ -191,7 +245,7 @@ export function HotelView() {
           {H.name}
         </h1>
         <p className="ital" style={{ margin: "14px 0 0", fontSize: 23, color: "#6B4F3A" }}>
-          {H.place}
+          {displayPlace}
         </p>
         <div aria-hidden="true" style={{ display: "flex", alignItems: "center", gap: 14, maxWidth: 520, margin: "22px auto 0" }}>
           <svg width="20" height="22" viewBox="0 0 24 26" fill="none" stroke="#C29A7E" strokeWidth="1.5">
@@ -280,10 +334,28 @@ export function HotelView() {
           </div>
         )}
 
+        {hotelId === "avtara" && (
+          <>
+            <div className="gal" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gridAutoRows: "clamp(140px, 15vw, 210px)", gap: 12, marginTop: 24 }}>
+              <img src="/assets/avtaravida/DSC08420.webp" alt="Courtyard swimming pool and 1BHK apartments at Avtara Vida, Calangute" style={{ gridColumn: "span 2", gridRow: "span 2", width: "100%", height: "100%", minHeight: 0, objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08359.webp" alt="Living room with sofa, armchair, TV and balcony doors" style={{ width: "100%", height: "100%", minHeight: 0, objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08313.webp" alt="Bedroom overlooking the courtyard swimming pool" style={{ width: "100%", height: "100%", minHeight: 0, objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08323.webp" alt="Private balcony overlooking the courtyard pool" style={{ width: "100%", height: "100%", minHeight: 0, objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08407.webp" alt="Poolside loungers and umbrella by the courtyard pool" style={{ width: "100%", height: "100%", minHeight: 0, objectFit: "cover", borderRadius: 18 }} />
+            </div>
+            <div className="gal" style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 12, marginTop: 12 }}>
+              <img src="/assets/avtaravida/DSC08270.webp" alt="1BHK living area, dining table and bedroom" style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08521.webp" alt="Dining table beside the living room window" style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08410.webp" alt="Apartments facade above the swimming pool" style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 18 }} />
+              <img src="/assets/avtaravida/DSC08411.webp" alt="Swimming pool and garden at Avtara Vida" style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 18 }} />
+            </div>
+          </>
+        )}
+
         <div aria-hidden="true" className="float-stamp" style={{ position: "absolute", top: 2, right: -14, transform: "rotate(9deg)", background: "#FBF5F0", padding: 7, boxShadow: "0 8px 18px rgba(60, 38, 24, 0.2)", zIndex: 2 }}>
           <div style={{ border: "1.5px dashed #C29A7E", width: 100, padding: "10px 6px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 5 }}>
             <PlaneIcon size={30} />
-            <span className="track" style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.2em", color: "#85654D" }}>{H.city}</span>
+            <span className="track" style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.2em", color: "#85654D" }}>{displayCity}</span>
             <span style={{ fontSize: 10, color: "#A0806A" }}>Fracspace Stays</span>
           </div>
         </div>
@@ -318,15 +390,16 @@ export function HotelView() {
             {H.name}
           </h2>
           <p className="ital" style={{ margin: "16px 0 0", fontSize: 23, lineHeight: 1.5, color: "#6B4F3A" }}>
-            {H.about}
+            {displayAbout}
           </p>
           <ul style={{ listStyle: "none", padding: 0, margin: "22px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
-            {H.highlights.map((hl) => (
+            {displayAmenities.map((am) => (
               <li
-                key={hl}
+                key={am.label}
                 style={{
                   display: "flex",
                   gap: 12,
+                  alignItems: "center",
                   fontSize: "15.5px",
                   lineHeight: 1.45,
                   color: "#5A4031",
@@ -336,10 +409,20 @@ export function HotelView() {
                   border: "1px solid #EFE2D8",
                 }}
               >
-                <span style={{ flex: "none", marginTop: 1 }}>
-                  <PlaneIcon size={18} />
+                <span style={{ flex: "none", display: "flex", alignItems: "center" }}>
+                  {am.icon ? (
+                    <img
+                      src={am.icon}
+                      alt=""
+                      width={18}
+                      height={18}
+                      style={{ width: 18, height: 18, objectFit: "contain" }}
+                    />
+                  ) : (
+                    <PlaneIcon size={18} />
+                  )}
                 </span>
-                <span>{hl}</span>
+                <span>{am.label}</span>
               </li>
             ))}
           </ul>
@@ -354,7 +437,7 @@ export function HotelView() {
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: 18, marginTop: 22 }}>
-            {H.rooms.map((r) => {
+            {displayRooms.map((r) => {
               const sel = r.id === room.id;
               return (
                 <div
@@ -483,6 +566,47 @@ export function HotelView() {
             </>
           )}
 
+          {detail?.videoTour?.url && (
+            <div style={{ marginTop: 64 }}>
+              <p className="track" style={{ margin: 0, fontSize: "12.5px", fontWeight: 500, color: "#85654D" }}>
+                Walkthrough
+              </p>
+              <h2 style={{ margin: "14px 0 0", fontFamily: "var(--font-montserrat)", fontWeight: 300, fontSize: "clamp(30px, 3vw, 40px)", lineHeight: 1.1, color: "#5A4031" }}>
+                Video tour
+              </h2>
+              <figure
+                style={{
+                  margin: "22px 0 0",
+                  background: "#FFFFFF",
+                  padding: "10px 10px 14px",
+                  borderRadius: 20,
+                  boxShadow: "0 12px 30px rgba(60, 38, 24, 0.12)",
+                }}
+              >
+                <video
+                  src={detail.videoTour.url}
+                  poster={detail.videoTour.thumbnail || undefined}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={`Video tour of ${H.name}`}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    aspectRatio: "16 / 9",
+                    objectFit: "cover",
+                    borderRadius: 14,
+                    background: "#3B2A20",
+                  }}
+                />
+                <figcaption className="ital" style={{ marginTop: 10, textAlign: "center", fontSize: 18, color: "#6B4F3A" }}>
+                  {H.name}
+                  {detail.videoTour.durationSec ? ` · ${detail.videoTour.durationSec}s` : ""}
+                </figcaption>
+              </figure>
+            </div>
+          )}
+
           <div style={{ marginTop: 64 }}>
             <p className="track" style={{ margin: 0, fontSize: "12.5px", fontWeight: 500, color: "#85654D" }}>
               Before you pack
@@ -494,10 +618,31 @@ export function HotelView() {
 
           <dl style={{ margin: "24px 0 0", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 18 }}>
             {[
-              { dt: "Check-in", dd: "[TIME]", rot: -1, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg> },
-              { dt: "Check-out", dd: "[TIME]", rot: 1, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l-3 2" /></svg> },
-              { dt: "Cancellation", dd: "[YOUR POLICY]", rot: -0.6, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1" /><path d="M16 3v4M8 3v4M3 11h18M9 15l6 4M15 15l-6 4" /></svg> },
-              { dt: "Address", dd: H.address || "[ADDRESS]", rot: 0.8, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 0-8 8c0 7 8 13 8 13s8-6 8-13a8 8 0 0 0-8-8z" /><circle cx="12" cy="10" r="3" /></svg> },
+              { dt: "Check-in", dd: displayCheckIn, rot: -1, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg> },
+              { dt: "Check-out", dd: displayCheckOut, rot: 1, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l-3 2" /></svg> },
+              { dt: "Cancellation", dd: displayCancellation, rot: -0.6, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="1" /><path d="M16 3v4M8 3v4M3 11h18M9 15l6 4M15 15l-6 4" /></svg> },
+              { dt: "Address", dd: displayAddress, rot: 0.8, icon: <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2a8 8 0 0 0-8 8c0 7 8 13 8 13s8-6 8-13a8 8 0 0 0-8-8z" /><circle cx="12" cy="10" r="3" /></svg> },
+              ...(detail?.contact?.phone
+                ? [
+                    {
+                      dt: "Contact",
+                      dd: (
+                        <a
+                          href={`tel:${detail.contact.phone}`}
+                          style={{ color: "#3A2A21", textDecoration: "underline", textUnderlineOffset: "4px" }}
+                        >
+                          {detail.contact.phone}
+                        </a>
+                      ),
+                      rot: -0.5,
+                      icon: (
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#85654D" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      ),
+                    },
+                  ]
+                : []),
             ].map((item) => (
               <div
                 key={item.dt}
@@ -524,6 +669,126 @@ export function HotelView() {
               </div>
             ))}
           </dl>
+
+          {policyItems.length > 0 && (
+            <div style={{ marginTop: 28, background: "#FBF5F0", border: "1px solid #EFE2D8", borderRadius: 18, padding: "20px 24px" }}>
+              <p className="track" style={{ margin: 0, fontSize: 11, fontWeight: 600, letterSpacing: "0.22em", color: "#85654D" }}>
+                Property policies
+              </p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "14px 24px", marginTop: 14 }}>
+                {policyItems.map((p) => (
+                  <div key={p.label}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#5A4031" }}>{p.label}</div>
+                    <div style={{ fontSize: 14.5, color: "#6B4F3A", marginTop: 4, lineHeight: 1.5 }}>{p.text}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {detail?.coordinates?.lat != null && detail?.coordinates?.lng != null && (
+            <div style={{ marginTop: 64 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 12, flexWrap: "wrap" }}>
+                <div>
+                  <p className="track" style={{ margin: 0, fontSize: "12.5px", fontWeight: 500, color: "#85654D" }}>
+                    Location
+                  </p>
+                  <h2 style={{ margin: "14px 0 0", fontFamily: "var(--font-montserrat)", fontWeight: 300, fontSize: "clamp(30px, 3vw, 40px)", lineHeight: 1.1, color: "#5A4031" }}>
+                    Find us on the map
+                  </h2>
+                </div>
+                <a
+                  href={
+                    detail.mapUrl ||
+                    `https://www.google.com/maps?q=${detail.coordinates.lat},${detail.coordinates.lng}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ fontSize: 14, fontWeight: 600, color: "#6B4F3A", textDecoration: "underline", textUnderlineOffset: "4px" }}
+                >
+                  Open in Google Maps ↗
+                </a>
+              </div>
+              <div
+                style={{
+                  marginTop: 22,
+                  background: "#FFFFFF",
+                  padding: 10,
+                  borderRadius: 20,
+                  boxShadow: "0 12px 30px rgba(60, 38, 24, 0.10)",
+                  border: "1px solid #EFE2D8",
+                }}
+              >
+                <iframe
+                  title={`Map showing ${H.name}`}
+                  src={`https://maps.google.com/maps?q=${detail.coordinates.lat},${detail.coordinates.lng}&z=15&output=embed`}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  style={{
+                    width: "100%",
+                    height: 360,
+                    border: 0,
+                    borderRadius: 14,
+                    display: "block",
+                  }}
+                />
+              </div>
+            </div>
+          )}
+
+          {detail?.nearbyPlaces && detail.nearbyPlaces.length > 0 && (
+            <div style={{ marginTop: 64 }}>
+              <p className="track" style={{ margin: 0, fontSize: "12.5px", fontWeight: 500, color: "#85654D" }}>
+                Around the stay
+              </p>
+              <h2 style={{ margin: "14px 0 0", fontFamily: "var(--font-montserrat)", fontWeight: 300, fontSize: "clamp(30px, 3vw, 40px)", lineHeight: 1.1, color: "#5A4031" }}>
+                Nearby places
+              </h2>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 18, marginTop: 22 }}>
+                {detail.nearbyPlaces.map((np) => (
+                  <article
+                    key={np.id}
+                    style={{
+                      background: "#FBF5F0",
+                      border: "1px solid #EFE2D8",
+                      borderRadius: 18,
+                      overflow: "hidden",
+                      boxShadow: "0 10px 24px rgba(60, 38, 24, 0.08)",
+                      display: "flex",
+                      flexDirection: "column",
+                    }}
+                  >
+                    {np.image && (
+                      <img
+                        src={np.image}
+                        alt={np.name}
+                        style={{ display: "block", width: "100%", aspectRatio: "16 / 10", objectFit: "cover" }}
+                      />
+                    )}
+                    <div style={{ padding: "16px 18px 18px", flex: 1 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+                        <h3 style={{ margin: 0, fontFamily: "var(--font-montserrat)", fontSize: 17, fontWeight: 600, color: "#5A4031" }}>
+                          {np.name}
+                        </h3>
+                        {(np.distanceKm != null || np.driveMinutes != null) && (
+                          <span style={{ fontSize: 12.5, fontWeight: 600, color: "#85654D", whiteSpace: "nowrap" }}>
+                            {np.distanceKm != null ? `${np.distanceKm} km` : ""}
+                            {np.distanceKm != null && np.driveMinutes != null ? " · " : ""}
+                            {np.driveMinutes != null ? `${np.driveMinutes} min` : ""}
+                          </span>
+                        )}
+                      </div>
+                      {np.description && (
+                        <p style={{ margin: "8px 0 0", fontSize: 14, lineHeight: 1.5, color: "#6B4F3A" }}>
+                          {np.description}
+                        </p>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         {/* RIGHT: BOOKING PANEL */}
@@ -630,7 +895,7 @@ export function HotelView() {
               <legend style={{ fontSize: 14, fontWeight: 600, padding: 0 }}>Room type</legend>
               <p style={{ margin: "4px 0 0", fontSize: 14, color: "#7A604F" }}>{unitsHint}</p>
               <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
-                {H.rooms.map((r) => {
+                {displayRooms.map((r) => {
                   const free = getFreeUnits(hotelId, r.id).length;
                   const sel = r.id === room.id;
                   const soldOut = !noDate && free === 0;
@@ -638,13 +903,13 @@ export function HotelView() {
                     ? r.upgrade
                       ? `Pass holders add ${inr(r.upgrade)} to upgrade`
                       : r.cat
-                      ? "Pass nights accepted"
-                      : ""
+                        ? "Pass nights accepted"
+                        : ""
                     : soldOut
-                    ? "Sold out for these dates"
-                    : free <= 2
-                    ? `Only ${free} left`
-                    : "Available";
+                      ? "Sold out for these dates"
+                      : free <= 2
+                        ? `Only ${free} left`
+                        : "Available";
 
                   return (
                     <label
@@ -661,8 +926,8 @@ export function HotelView() {
                         border: soldOut
                           ? "1px dashed #D9C3B2"
                           : sel
-                          ? "2px solid #6B4F3A"
-                          : "1px solid #EAD9CC",
+                            ? "2px solid #6B4F3A"
+                            : "1px solid #EAD9CC",
                         background: !soldOut && sel ? "#F6E9E0" : "#FFFFFF",
                       }}
                     >

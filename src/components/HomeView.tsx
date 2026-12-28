@@ -1,11 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useStays } from "@/context/StaysContext";
 import { HotelId, PASSES, SLIDES, inr } from "@/data/stays";
 import {
   ArrowRightIcon,
-  Barcode,
   FracspaceSeal,
   PlaneIcon,
   TravelDoodle,
@@ -13,6 +12,9 @@ import {
 
 interface PropertyCardData {
   id: HotelId;
+  apiId?: string;
+  city: "Goa" | "Munnar" | "Hyderabad";
+  locationLabel: string;
   badge: string;
   toCode: string;
   title: string;
@@ -32,6 +34,8 @@ interface PropertyCardData {
 const PROPERTY_CARDS: PropertyCardData[] = [
   {
     id: "goa",
+    city: "Goa",
+    locationLabel: "Goa",
     badge: "New in Goa",
     toCode: "GOA",
     title: "One More Sunset",
@@ -78,6 +82,9 @@ const PROPERTY_CARDS: PropertyCardData[] = [
   },
   {
     id: "munnar",
+    apiId: "6ae46d54639f102b30cdc1d4",
+    city: "Munnar",
+    locationLabel: "Munnar, Kerala",
     badge: "Pass nights accepted",
     toCode: "MNR",
     title: "Hilltop Munnar",
@@ -125,6 +132,9 @@ const PROPERTY_CARDS: PropertyCardData[] = [
   },
   {
     id: "banjara",
+    apiId: "6ae46d54639f102b30cdc1e5",
+    city: "Hyderabad",
+    locationLabel: "Banjara Hills, Hyderabad",
     badge: "Pass nights accepted",
     toCode: "HYD",
     title: "Dreamscape Banjara Hills",
@@ -171,6 +181,9 @@ const PROPERTY_CARDS: PropertyCardData[] = [
   },
   {
     id: "ou",
+    apiId: "6ae46d54639f102b30cdc1ef",
+    city: "Hyderabad",
+    locationLabel: "OU Colony, Hyderabad",
     badge: "Pass nights accepted",
     toCode: "HYD",
     title: "Dreamscape OU Colony",
@@ -217,6 +230,9 @@ const PROPERTY_CARDS: PropertyCardData[] = [
   },
   {
     id: "abode",
+    apiId: "6ae46d54639f102b30cdc1dc",
+    city: "Hyderabad",
+    locationLabel: "Amangal, Hyderabad",
     badge: "New in Hyderabad",
     toCode: "HYD",
     title: "Fracspace Abode-I",
@@ -272,6 +288,57 @@ const PROPERTY_CARDS: PropertyCardData[] = [
       },
     ],
   },
+  {
+    id: "avtara",
+    apiId: "6ae46d54639f102b30cdc1f6",
+    city: "Goa",
+    locationLabel: "Calangute, Goa",
+    badge: "Pass nights accepted",
+    toCode: "GOA",
+    title: "Avtara Vida",
+    tagline:
+      "1BHK apartments with a kitchen and balcony, around a courtyard pool near Calangute.",
+    classLabel: "1BHK",
+    flightCode: "FS-AVV",
+    fareLabel: "from ₹6,000",
+    photo: "/assets/avtaravida/DSC08420.webp",
+    photoAlt: "Courtyard swimming pool and apartments at Avtara Vida, Calangute",
+    photoPlace: "Calangute",
+    stampPlace: "Calangute",
+    photoRight: true,
+    stampIcon: "palm",
+    amenities: [
+      {
+        label: "Swimming pool",
+        icon: (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B4F3A" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5" />
+            <path d="M8 15V5a2 2 0 0 1 4 0M16 15V5a2 2 0 0 0-4 0M8 9h8" />
+          </svg>
+        ),
+      },
+      {
+        label: "Kitchen",
+        icon: (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B4F3A" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 12h16" />
+            <path d="M6 12a6 6 0 0 0 12 0" />
+            <path d="M9 18h6M10 6v2M14 6v2" />
+          </svg>
+        ),
+      },
+      {
+        label: "Balcony",
+        icon: (
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6B4F3A" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 3h16v8H4z" />
+            <path d="M12 3v8" />
+            <path d="M3 14h18M5 14v7M9 14v7M13 14v7M17 14v7M3 21h18" />
+          </svg>
+        ),
+      },
+    ],
+  },
 ];
 
 function StampIcon({ kind }: { kind: "palm" | "mountain" | "city" }) {
@@ -300,6 +367,35 @@ function StampIcon({ kind }: { kind: "palm" | "mountain" | "city" }) {
 }
 
 export function HomeView() {
+  const [cityFilter, setCityFilter] = useState<
+    "all" | "Goa" | "Munnar" | "Hyderabad"
+  >("all");
+  const filteredCards =
+    cityFilter === "all"
+      ? PROPERTY_CARDS
+      : PROPERTY_CARDS.filter((c) => c.city === cityFilter);
+  const filterTabs: Array<{
+    key: "all" | "Goa" | "Munnar" | "Hyderabad";
+    label: string;
+    count: number;
+  }> = [
+      { key: "all", label: "All stays", count: PROPERTY_CARDS.length },
+      {
+        key: "Goa",
+        label: "Goa",
+        count: PROPERTY_CARDS.filter((c) => c.city === "Goa").length,
+      },
+      {
+        key: "Munnar",
+        label: "Munnar",
+        count: PROPERTY_CARDS.filter((c) => c.city === "Munnar").length,
+      },
+      {
+        key: "Hyderabad",
+        label: "Hyderabad",
+        count: PROPERTY_CARDS.filter((c) => c.city === "Hyderabad").length,
+      },
+    ];
   const {
     qHotel,
     setQHotel,
@@ -326,9 +422,9 @@ export function HomeView() {
   const monOf = (isoStr: string) =>
     isoStr
       ? "/ " +
-        new Date(isoStr + "T00:00:00").toLocaleDateString("en-IN", {
-          month: "short",
-        })
+      new Date(isoStr + "T00:00:00").toLocaleDateString("en-IN", {
+        month: "short",
+      })
       : "Add date";
 
   return (
@@ -532,6 +628,9 @@ export function HomeView() {
                 </option>
                 <option value="abode" style={{ color: "#3A2A21" }}>
                   Fracspace Abode-I
+                </option>
+                <option value="avtara" style={{ color: "#3A2A21" }}>
+                  Avtara Vida · Goa
                 </option>
               </select>
             </label>
@@ -1269,10 +1368,70 @@ export function HomeView() {
           <p className="ital" style={{ margin: "16px auto 0", fontSize: 24, color: "#6B4F3A", maxWidth: 620 }}>
             Choose where to go, then pick your dates and your room.
           </p>
+
+          <div
+            role="tablist"
+            aria-label="Filter properties by destination"
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              gap: 12,
+              flexWrap: "wrap",
+              marginTop: 34,
+            }}
+          >
+            {filterTabs.map((tab) => {
+              const active = cityFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setCityFilter(tab.key)}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 10,
+                    minHeight: 46,
+                    padding: "6px 14px 6px 20px",
+                    borderRadius: 999,
+                    border: active ? "1px solid #6B4F3A" : "1px solid #D9C3B2",
+                    background: active ? "#6B4F3A" : "#FBF5F0",
+                    color: active ? "#FFFFFF" : "#5A4031",
+                    fontSize: 15,
+                    fontWeight: active ? 600 : 500,
+                    cursor: "pointer",
+                    transition: "background 0.2s, color 0.2s, border-color 0.2s",
+                  }}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      minWidth: 26,
+                      height: 26,
+                      padding: "0 7px",
+                      borderRadius: 999,
+                      background: active ? "rgba(255, 255, 255, 0.2)" : "#F3DCCB",
+                      color: active ? "#FFFFFF" : "#5A4031",
+                      fontSize: 13,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 0, maxWidth: 1320, margin: "0 auto" }}>
-          {PROPERTY_CARDS.map((card, idx) => {
+          {filteredCards.map((card, idx) => {
             const photoEl = (
               <div
                 className="pphoto"
@@ -1390,13 +1549,29 @@ export function HomeView() {
                     <span
                       className="track"
                       style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
                         fontSize: "11.5px",
                         fontWeight: 600,
                         letterSpacing: "0.26em",
                         color: "#A0806A",
                       }}
                     >
-                      Boarding pass · Fracspace Stays
+                      <svg
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="#A0806A"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 17h16M6 17a6 6 0 0 1 12 0M12 11V8M10 8h4M3 20h18" />
+                      </svg>
+                      Fracspace Stays
                     </span>
                     <span
                       style={{
@@ -1412,72 +1587,9 @@ export function HomeView() {
                     </span>
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 22 }}>
-                    <div>
-                      <div style={{ fontSize: 11, letterSpacing: "0.2em", color: "#A0806A" }}>FROM</div>
-                      <div
-                        style={{
-                          fontFamily: "var(--font-montserrat)",
-                          fontSize: 34,
-                          fontWeight: 300,
-                          letterSpacing: "0.06em",
-                          color: "#5A4031",
-                        }}
-                      >
-                        YOU
-                      </div>
-                    </div>
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 200 24"
-                      preserveAspectRatio="none"
-                      style={{ flex: 1, height: 24, minWidth: 50 }}
-                    >
-                      <path
-                        d="M4 16 Q100 -4 196 16"
-                        fill="none"
-                        stroke="#C29A7E"
-                        strokeWidth="1.5"
-                        strokeDasharray="2 7"
-                        strokeLinecap="round"
-                        vectorEffect="non-scaling-stroke"
-                      />
-                    </svg>
-                    <PlaneIcon size={22} />
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 60 24"
-                      preserveAspectRatio="none"
-                      style={{ width: 40, height: 24 }}
-                    >
-                      <path
-                        d="M2 16 H58"
-                        fill="none"
-                        stroke="#C29A7E"
-                        strokeWidth="1.5"
-                        strokeDasharray="2 7"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 11, letterSpacing: "0.2em", color: "#A0806A" }}>TO</div>
-                      <div
-                        style={{
-                          fontFamily: "var(--font-montserrat)",
-                          fontSize: 34,
-                          fontWeight: 300,
-                          letterSpacing: "0.06em",
-                          color: "#5A4031",
-                        }}
-                      >
-                        {card.toCode}
-                      </div>
-                    </div>
-                  </div>
-
                   <h2
                     style={{
-                      margin: "22px 0 0",
+                      margin: "20px 0 0",
                       fontFamily: "var(--font-montserrat)",
                       fontWeight: 300,
                       fontSize: "clamp(30px, 3vw, 42px)",
@@ -1487,7 +1599,35 @@ export function HomeView() {
                   >
                     {card.title}
                   </h2>
-                  <p className="ital" style={{ margin: "12px 0 0", fontSize: 21, lineHeight: 1.45, color: "#6B4F3A" }}>
+
+                  <p
+                    style={{
+                      margin: "10px 0 0",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 7,
+                      fontSize: 14,
+                      color: "#7A604F",
+                    }}
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#85654D"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2a7 7 0 0 0-7 7c0 6 7 13 7 13s7-7 7-13a7 7 0 0 0-7-7z" />
+                      <circle cx="12" cy="9" r="2.5" />
+                    </svg>
+                    <span>{card.locationLabel}</span>
+                  </p>
+
+                  <p className="ital" style={{ margin: "14px 0 0", fontSize: 21, lineHeight: 1.45, color: "#6B4F3A" }}>
                     {card.tagline}
                   </p>
 
@@ -1522,28 +1662,22 @@ export function HomeView() {
                     gap: 18,
                   }}
                 >
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "14px 12px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                     <div>
-                      <div style={{ fontSize: "10.5px", letterSpacing: "0.2em", color: "#A0806A" }}>CLASS</div>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: "#5A4031", marginTop: 3 }}>
+                      <div style={{ fontSize: "10.5px", letterSpacing: "0.2em", color: "#A0806A" }}>ROOM TYPE</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: "#5A4031", marginTop: 4 }}>
                         {card.classLabel}
                       </div>
                     </div>
                     <div>
-                      <div style={{ fontSize: "10.5px", letterSpacing: "0.2em", color: "#A0806A" }}>FLIGHT</div>
-                      <div style={{ fontSize: 14, fontWeight: 600, color: "#5A4031", marginTop: 3 }}>
-                        {card.flightCode}
-                      </div>
-                    </div>
-                    <div style={{ gridColumn: "1 / -1" }}>
-                      <div style={{ fontSize: "10.5px", letterSpacing: "0.2em", color: "#A0806A" }}>FARE</div>
+                      <div style={{ fontSize: "10.5px", letterSpacing: "0.2em", color: "#A0806A" }}>ROOM RATE</div>
                       <div
                         style={{
                           fontFamily: "var(--font-montserrat)",
                           fontSize: 26,
                           fontWeight: 400,
                           color: "#5A4031",
-                          marginTop: 3,
+                          marginTop: 4,
                         }}
                       >
                         {card.fareLabel}
@@ -1555,7 +1689,26 @@ export function HomeView() {
                     </div>
                   </div>
 
-                  <Barcode />
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, color: "#7A604F" }}>
+                    <svg
+                      width="36"
+                      height="16"
+                      viewBox="0 0 40 16"
+                      fill="none"
+                      stroke="#85654D"
+                      strokeWidth="1.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="8" cy="8" r="6" />
+                      <circle cx="8" cy="8" r="2.2" />
+                      <path d="M14 8h24M30 8v4M35 8v4" />
+                    </svg>
+                    <span className="ital" style={{ fontSize: 16 }}>
+                      Your room awaits
+                    </span>
+                  </div>
 
                   <button
                     type="button"
@@ -1577,7 +1730,7 @@ export function HomeView() {
                       gap: 10,
                     }}
                   >
-                    Board now <ArrowRightIcon color="#FFFFFF" />
+                    Book a stay <ArrowRightIcon color="#FFFFFF" />
                   </button>
                 </div>
               </div>
@@ -1587,6 +1740,7 @@ export function HomeView() {
               <React.Fragment key={card.id}>
                 <article
                   className="pcard"
+                  data-property-id={card.apiId}
                   style={{
                     display: "flex",
                     flexWrap: "wrap",
@@ -1607,7 +1761,7 @@ export function HomeView() {
                     </>
                   )}
                 </article>
-                {idx < PROPERTY_CARDS.length - 1 && (
+                {idx < filteredCards.length - 1 && (
                   <div aria-hidden="true" style={{ padding: "4px 24px" }}>
                     <svg
                       viewBox="0 0 1320 120"
@@ -1733,8 +1887,9 @@ export function HomeView() {
               Buy nights in advance, from ₹2,857 a night
             </h2>
             <p style={{ margin: "14px 0 0", fontSize: "16.5px", lineHeight: 1.55, color: "#F2E4D8" }}>
-              Use them in one trip or across several, 1 night at a time if you
-              like. Book rooms from your account whenever you&apos;re ready.
+              Use all your nights in one trip or split them across multiple
+              stays, even 1 night at a time. Book rooms from your account
+              whenever you&apos;re ready.
             </p>
             <button
               type="button"

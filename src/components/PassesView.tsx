@@ -2,16 +2,29 @@
 
 import React from "react";
 import { useStays } from "@/context/StaysContext";
-import { HotelId, PASSES, PassId, inr } from "@/data/stays";
+import { HotelId, PASSES, PassId, SLIDES, inr } from "@/data/stays";
 import { ArrowRightIcon, Barcode, PlaneIcon, TravelDoodle } from "@/components/Icons";
 
-const PASS_MEDIA: Record<PassId, { img: string; alt: string; pos: string; code: string; rot: number }> = {
+const PASS_MEDIA: Record<
+  PassId,
+  {
+    img: string;
+    alt: string;
+    pos: string;
+    code: string;
+    rot: number;
+    savePct: string;
+    saveRange: string;
+  }
+> = {
   escape: {
     img: "/assets/9476379fe7bd7f8fdce2d261d1dfb068.jpg",
     alt: "Cottage above the agave garden at Hilltop Munnar",
     pos: "center",
     code: "ESC",
     rot: -1.2,
+    savePct: "44%",
+    saveRange: "25–44%",
   },
   unwind: {
     img: "/assets/61b3609f4f9d5261b553dc4e0198a5a8.jpg",
@@ -19,6 +32,8 @@ const PASS_MEDIA: Record<PassId, { img: string; alt: string; pos: string; code: 
     pos: "center",
     code: "UNW",
     rot: 0,
+    savePct: "48%",
+    saveRange: "31–48%",
   },
   retreat: {
     img: "/assets/d04fceb8dc30c950fd44462e25f63d08.jpg",
@@ -26,11 +41,14 @@ const PASS_MEDIA: Record<PassId, { img: string; alt: string; pos: string; code: 
     pos: "center 60%",
     code: "RET",
     rot: 1.2,
+    savePct: "52%",
+    saveRange: "37–52%",
   },
 };
 
 const POLAROID_STAYS: Array<{
   id: HotelId;
+  apiId?: string;
   img: string;
   alt: string;
   title: string;
@@ -51,6 +69,7 @@ const POLAROID_STAYS: Array<{
   },
   {
     id: "munnar",
+    apiId: "6ae46d54639f102b30cdc1d4",
     img: "/assets/9ec4d89f65003e1940d40bec217bc117.jpg",
     alt: "Cottages on the hillside at Hilltop Munnar",
     title: "Hilltop Munnar",
@@ -61,6 +80,7 @@ const POLAROID_STAYS: Array<{
   },
   {
     id: "banjara",
+    apiId: "6ae46d54639f102b30cdc1e5",
     img: "/assets/86b40ffd830cf6ffca5864c1d204500e.jpg",
     alt: "Dreamscape Hotel Banjara Hills at night",
     title: "Dreamscape Banjara Hills",
@@ -71,6 +91,7 @@ const POLAROID_STAYS: Array<{
   },
   {
     id: "ou",
+    apiId: "6ae46d54639f102b30cdc1ef",
     img: "/assets/dd4ff0793b8aa5ae80f196673c02fca3.jpg",
     alt: "Room at Dreamscape OU Colony",
     title: "Dreamscape OU Colony",
@@ -79,76 +100,221 @@ const POLAROID_STAYS: Array<{
     rot: -1.5,
     icon: "city",
   },
+  {
+    id: "avtara",
+    apiId: "6ae46d54639f102b30cdc1f6",
+    img: "/assets/avtaravida/DSC08411.webp",
+    alt: "Courtyard pool and apartments at Avtara Vida, Calangute",
+    title: "Avtara Vida",
+    sub: "1BHK · Calangute, Goa",
+    stamp: "CALANGUTE",
+    rot: 1.5,
+    icon: "palm",
+  },
 ];
 
 export function PassesView() {
-  const { openBuyPass, openHotel } = useStays();
+  const { openBuyPass, openHotel, slide, prevSlide, goSlide, reduceMotion } =
+    useStays();
+  const cur = slide % SLIDES.length;
 
   return (
     <main style={{ background: "#F8EFE8" }}>
-      <section style={{ position: "relative", background: "#3B2A20", color: "#FFFFFF", overflow: "hidden" }}>
-        <img
-          src="/assets/c21196dae9a730a58d06ad10361ec5dc.jpg"
-          alt=""
+      <section
+        aria-roledescription="carousel"
+        aria-label="Our properties"
+        style={{
+          position: "relative",
+          background: "#3B2A20",
+          color: "#FFFFFF",
+          overflow: "hidden",
+        }}
+      >
+        {SLIDES.map((sl, i) => {
+          let zIndex = 0;
+          let clipPath = "inset(0 100% 0 0)";
+          let transform = `scale(${reduceMotion ? 1 : 1.08})`;
+          let transition = "none";
+
+          if (i === cur) {
+            zIndex = 2;
+            clipPath = "inset(0 0 0 0)";
+            transform = "scale(1)";
+            transition = reduceMotion
+              ? "none"
+              : "clip-path 1.4s cubic-bezier(0.77, 0, 0.18, 1), transform 7s ease-out";
+          } else if (i === prevSlide) {
+            zIndex = 1;
+            clipPath = "inset(0 0 0 0)";
+            transform = "scale(1)";
+          }
+
+          return (
+            <img
+              key={`${sl.id}-${i}`}
+              src={sl.img}
+              alt=""
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: sl.pos,
+                zIndex,
+                clipPath,
+                transform,
+                transition,
+              }}
+            />
+          );
+        })}
+        <div
+          aria-hidden="true"
           style={{
             position: "absolute",
             inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            objectPosition: "center 40%",
+            zIndex: 3,
+            background:
+              "linear-gradient(90deg, rgba(24, 15, 10, 0.84) 0%, rgba(24, 15, 10, 0.56) 58%, rgba(24, 15, 10, 0.42) 100%)",
           }}
-        />
-        <div
-          aria-hidden="true"
-          style={{ position: "absolute", inset: 0, background: "rgba(30, 20, 14, 0.48)" }}
         />
         <div
           style={{
             position: "relative",
-            maxWidth: 1200,
+            zIndex: 4,
+            maxWidth: 1240,
             margin: "0 auto",
-            padding: "190px 24px 230px",
-            textAlign: "center",
+            padding: "165px 24px 195px",
             display: "flex",
             flexDirection: "column",
-            alignItems: "center",
+            alignItems: "flex-start",
+            textAlign: "left",
           }}
         >
-          <p className="track" style={{ margin: 0, fontSize: 14, fontWeight: 400, letterSpacing: "0.5em", color: "#F7EEE6" }}>
+          <p
+            className="track"
+            style={{
+              margin: 0,
+              fontSize: 12.5,
+              fontWeight: 500,
+              letterSpacing: "0.34em",
+              color: "#EBD7C8",
+            }}
+          >
             Stay passes
           </p>
           <h1
             style={{
-              margin: "22px 0 0",
+              margin: "20px 0 0",
               fontFamily: "var(--font-montserrat)",
               fontWeight: 300,
-              fontSize: "clamp(38px, 5vw, 66px)",
-              lineHeight: 1.08,
-              letterSpacing: "0.04em",
-              textTransform: "uppercase",
-              maxWidth: 900,
+              fontSize: "clamp(34px, 4.4vw, 56px)",
+              lineHeight: 1.12,
+              letterSpacing: "-0.01em",
+              maxWidth: 740,
+              color: "#FFFFFF",
             }}
           >
-            Buy your nights now
+            From a quick weekend break to a slow week away, your pass fits{" "}
+            <strong style={{ fontWeight: 600 }}>every kind of trip.</strong>
           </h1>
-          <p className="ital" style={{ margin: "20px 0 0", fontSize: "clamp(22px, 2.2vw, 30px)", color: "#F7EEE6" }}>
-            Stay whenever you like · 1 night at a time if you want
+          <p
+            style={{
+              margin: "20px 0 0",
+              fontSize: "clamp(16px, 1.5vw, 18.5px)",
+              lineHeight: 1.5,
+              color: "#F2E4D8",
+              maxWidth: 620,
+            }}
+          >
+            Buy 3, 5 or 7 nights up front and save up to 52% on room rates.
           </p>
+          <p
+            style={{
+              margin: "18px 0 0",
+              fontSize: 14.5,
+              color: "#E2C9B6",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "8px 14px",
+            }}
+          >
+            <span>
+              From <strong style={{ color: "#FFFFFF", fontWeight: 600 }}>₹2,857</strong> a night
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Valid up to 12 months</span>
+            <span aria-hidden="true">·</span>
+            <span>Goa · Munnar · Hyderabad</span>
+          </p>
+
+          <div
+            style={{
+              width: "100%",
+              marginTop: 22,
+              display: "flex",
+              justifyContent: "flex-end",
+              alignItems: "center",
+              gap: 14,
+              flexWrap: "wrap",
+            }}
+          >
+            <div aria-live="polite" style={{ fontSize: 14, color: "#EBD7C8" }}>
+              <strong style={{ color: "#FFFFFF", fontWeight: 600 }}>
+                {SLIDES[cur].name}
+              </strong>{" "}
+              · {SLIDES[cur].place}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+              {SLIDES.map((sl, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={`Show photo ${i + 1} of ${SLIDES.length}: ${sl.name}`}
+                  aria-current={i === cur ? "true" : "false"}
+                  onClick={() => goSlide(i)}
+                  style={{
+                    width: 28,
+                    height: 36,
+                    border: "none",
+                    background: "none",
+                    padding: 0,
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <span
+                    style={{
+                      display: "block",
+                      height: 3,
+                      borderRadius: 3,
+                      transition: "width 0.3s",
+                      width: i === cur ? 24 : 10,
+                      background:
+                        i === cur ? "#FFFFFF" : "rgba(255, 255, 255, 0.45)",
+                    }}
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <section style={{ position: "relative", maxWidth: 1240, margin: "-150px auto 0", padding: "0 24px" }}>
+      <section style={{ position: "relative", zIndex: 5, maxWidth: 1240, margin: "-150px auto 0", padding: "0 24px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 34 }}>
           {PASSES.map((p) => {
             const best = p.id === "retreat";
             const m = PASS_MEDIA[p.id];
             const points = [
-              "Use at One More Sunset, Hilltop Munnar and both Dreamscape hotels (not Abode-I)",
-              "Want a suite at Dreamscape Banjara Hills? Add ₹1,500 to upgrade",
-              "One trip or several, 1 night at a time if you like",
+              "Use at One More Sunset, Avtara Vida, Hilltop Munnar and both Dreamscape hotels",
+              "Top-ups: Banjara Hills suite +₹1,000, Avtara Vida pool 1BHK +₹1,500, One More Sunset +₹2,000",
+              "Split your nights across trips, even 1 night at a time",
               `Valid for ${p.validity}`,
-              `${p.food} off food and drinks at the Munnar restaurant`,
             ];
 
             return (
@@ -268,6 +434,58 @@ export function PassesView() {
                   <p style={{ margin: "4px 0 0", fontSize: 14, color: "#7A604F" }}>
                     {inr(p.total)} with GST · about {inr(p.perNight)} a night
                   </p>
+
+                  <div
+                    style={{
+                      marginTop: 18,
+                      padding: "14px 18px",
+                      borderRadius: 16,
+                      background: "#6B4F3A",
+                      color: "#FFFFFF",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 16,
+                    }}
+                  >
+                    <div style={{ flex: "none" }}>
+                      <div
+                        className="track"
+                        style={{
+                          fontSize: 10,
+                          fontWeight: 600,
+                          letterSpacing: "0.2em",
+                          color: "#F3DCCB",
+                        }}
+                      >
+                        SAVE UP TO
+                      </div>
+                      <div
+                        style={{
+                          fontFamily: "var(--font-montserrat)",
+                          fontSize: 30,
+                          fontWeight: 400,
+                          lineHeight: 1.1,
+                          marginTop: 2,
+                        }}
+                      >
+                        {m.savePct}
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        borderLeft: "1px solid rgba(255, 255, 255, 0.24)",
+                        paddingLeft: 16,
+                        fontSize: 13.5,
+                        lineHeight: 1.4,
+                        color: "#F7EEE6",
+                      }}
+                    >
+                      <div style={{ fontWeight: 600, color: "#FFFFFF" }}>
+                        on room rates
+                      </div>
+                      <div>{m.saveRange} less than booking a night</div>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="perf" aria-hidden="true" />
@@ -330,7 +548,7 @@ export function PassesView() {
             Use your pass here
           </h2>
           <p className="ital" style={{ margin: "14px 0 0", fontSize: 23, color: "#6B4F3A" }}>
-            Four Fracspace stays, one set of nights.
+            Five Fracspace stays, one set of nights.
           </p>
         </div>
 
@@ -338,6 +556,7 @@ export function PassesView() {
           {POLAROID_STAYS.map((st) => (
             <div
               key={st.id}
+              data-property-id={st.apiId}
               style={{
                 position: "relative",
                 background: "#FFFFFF",
@@ -388,7 +607,7 @@ export function PassesView() {
           ))}
         </div>
         <p className="ital" style={{ margin: "30px 0 0", textAlign: "center", fontSize: 19, color: "#7A604F" }}>
-          Suites at Dreamscape Banjara Hills: add ₹1,500 to upgrade.
+          Top-ups with pass nights: Banjara Hills suite +₹1,000, Avtara Vida pool 1BHK +₹1,500, One More Sunset +₹2,000.
         </p>
       </section>
 

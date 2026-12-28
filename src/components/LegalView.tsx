@@ -34,7 +34,7 @@ const LEGAL_CONTENT: Record<
         heading: "3. Stay Passes",
         body: [
           "Stay Passes (Escape 3 nights, Unwind 5 nights, Retreat 7 nights) are valid from the date of purchase for 6, 9, or 12 months respectively.",
-          "Pass nights may be redeemed at One More Sunset (Goa), Hilltop Munnar, Dreamscape Banjara Hills, and Dreamscape OU Colony. Stay Passes cannot be used at Fracspace Abode-I.",
+          "Pass nights may be redeemed at One More Sunset (Goa), Avtara Vida (Calangute, Goa), Hilltop Munnar, Dreamscape Banjara Hills, and Dreamscape OU Colony. Stay Passes cannot be used at Fracspace Abode-I.",
           "Suites at Dreamscape Banjara Hills require an upgrade fee of ₹1,500 per night when booked with pass nights.",
           "Pass holder food and beverage discounts (15% for Escape, 20% for Unwind and Retreat) apply at the Hilltop Munnar restaurant.",
         ],

@@ -16,6 +16,7 @@ import {
   Booking,
   Account,
   ActivePass,
+  PropertyDetail,
   HOTELS,
   PASSES,
   SLIDES,
@@ -63,6 +64,7 @@ interface StaysState {
   bookings: Booking[];
   msg: string;
   msgOk: boolean;
+  propertyDetail: PropertyDetail | null;
 }
 
 interface StaysContextValue extends StaysState {
@@ -153,6 +155,7 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
     bookings: [],
     msg: "",
     msgOk: true,
+    propertyDetail: null,
   });
 
   const [reduceMotion, setReduceMotion] = useState(false);
@@ -160,6 +163,21 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
 
   const patch = useCallback((partial: Partial<StaysState>) => {
     setState((prev) => ({ ...prev, ...partial }));
+  }, []);
+
+  useEffect(() => {
+    fetch("https://apitest.fracspace.com/api/v1/stays/properties", {
+      headers: {
+        "x-api-key": "Fracspace@2024",
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        console.log("Stays properties API response:", data);
+      })
+      .catch((err) => {
+        console.error("Stays properties API error:", err);
+      });
   }, []);
 
   useEffect(() => {
@@ -176,7 +194,12 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
 
     const timer = setInterval(() => {
       setState((prev) => {
-        if (prev.paused || mq.matches || prev.view !== "home" || prev.modal) {
+        if (
+          prev.paused ||
+          mq.matches ||
+          (prev.view !== "home" && prev.view !== "passes") ||
+          prev.modal
+        ) {
           return prev;
         }
         return {
@@ -222,13 +245,33 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
         method: "pay",
         modal: null,
         menuOpen: false,
+        msg: "",
+        propertyDetail: null,
       });
+      const apiId = HOTELS[id]?.apiId;
+      if (apiId) {
+        fetch(`https://apitest.fracspace.com/api/v1/stays/properties/${apiId}`, {
+          headers: {
+            "x-api-key": "Fracspace@2024",
+          },
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            console.log("Property detail API response:", data);
+            if (data?.data) {
+              patch({ propertyDetail: data.data });
+            }
+          })
+          .catch((err) => {
+            console.error("Property detail API error:", err);
+          });
+      }
     },
     [patch]
   );
 
   const goHome = useCallback(() => {
-    patch({ view: "home", modal: null, menuOpen: false });
+    patch({ view: "home", modal: null, menuOpen: false, msg: "" });
   }, [patch]);
 
   const goHotels = useCallback(
@@ -237,6 +280,7 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
         view: "home",
         modal: null,
         menuOpen: closeMenuFirst ? false : state.menuOpen,
+        msg: "",
       });
       setTimeout(() => {
         const el = document.getElementById("properties");
@@ -252,6 +296,7 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
         view: "passes",
         modal: null,
         menuOpen: closeMenuFirst ? false : state.menuOpen,
+        msg: "",
       });
     },
     [patch, state.menuOpen]
@@ -263,7 +308,7 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
 
   const goLegal = useCallback(
     (v: "terms" | "privacy" | "cancellation") => {
-      patch({ view: v, modal: null, menuOpen: false });
+      patch({ view: v, modal: null, menuOpen: false, msg: "" });
     },
     [patch]
   );

@@ -359,6 +359,15 @@ export function Footer() {
                 Fracspace Abode-I
               </button>
             </li>
+            <li>
+              <button
+                type="button"
+                className="flink"
+                onClick={() => openHotel("avtara")}
+              >
+                Avtara Vida, Goa
+              </button>
+            </li>
           </ul>
         </div>
 
