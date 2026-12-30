@@ -1261,12 +1261,6 @@ export function HomeView() {
                     </svg>
                     <span>{prop.location}</span>
                   </p>
-
-                  {prop.rating != null && (
-                    <p style={{ margin: "14px 0 0", fontSize: 14.5, color: "#6B4F3A" }}>
-                      ★ {prop.rating} {prop.reviewCount ? `(${prop.reviewCount} reviews)` : ""}
-                    </p>
-                  )}
                 </div>
 
                 <div
