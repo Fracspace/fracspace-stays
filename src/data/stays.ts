@@ -1,5 +1,3 @@
-export type HotelId = "goa" | "munnar" | "banjara" | "ou" | "abode" | "avtara";
-export type PassId = "escape" | "unwind" | "retreat";
 export type ViewId =
   | "home"
   | "hotel"
@@ -8,59 +6,76 @@ export type ViewId =
   | "terms"
   | "privacy"
   | "cancellation";
+
 export type ModalId = null | "auth" | "buy" | "cal" | "roompay";
 
-export interface RoomType {
+export interface ApiPropertySummary {
   id: string;
+  slug: string;
   name: string;
-  cat: "any" | null;
-  rate: number;
-  upgrade?: number;
-  passNote?: string;
-  desc: string;
-  prefix: string;
-  start: number;
-  count: number;
+  shortName?: string | null;
+  tag?: string | null;
+  category?: string;
+  location: string;
+  city: string;
+  rating?: number | null;
+  reviewCount?: number;
+  fromPrice: number;
+  currency?: string;
+  image: string;
+  featured?: boolean;
+  liked?: boolean;
 }
 
-export interface PropertyDetail {
+export interface ApiRoomType {
   id: string;
-  slug?: string;
-  name?: string;
-  location?: string;
-  city?: string;
-  address?: string;
-  description?: string;
-  checkInLabel?: string;
-  checkOutLabel?: string;
-  fromPrice?: number;
-  bookingRules?: {
-    minNights?: number;
-    maxNights?: number;
-    maxRoomsPerBooking?: number;
-    maxAdvanceDays?: number;
-  };
-  amenities?: Array<{ label: string; icon?: string }>;
+  name: string;
+  spec?: string | null;
+  sizeSqft?: number | null;
+  bedType?: string | null;
+  badge?: string | null;
+  description?: string | null;
+  images?: Array<{ url: string }>;
+  amenities?: Array<{ label: string }>;
+  maxAdults?: number;
+  maxChildren?: number;
+  baseOccupancy?: number;
+  baseRate: number;
+  weekendRate?: number | null;
+  pass?: {
+    accepted: boolean;
+    topUpPerNight: number;
+  } | null;
+  available?: number;
+  averageNightlyRate?: number;
+  soldOut?: boolean;
+}
+
+export interface ApiPropertyDetail extends ApiPropertySummary {
+  tagline?: string | null;
+  description?: string | null;
+  address?: string | null;
+  coordinates?: { lat: number; lng: number } | null;
+  mapUrl?: string | null;
   gallery?: Array<{ url: string }>;
-  roomTypes?: Array<{
-    id?: string;
-    name: string;
-    spec?: string | null;
-    sizeSqft?: number | null;
-    bedType?: string | null;
-    description?: string | null;
-    baseRate?: number | null;
-    maxAdults?: number;
-    maxChildren?: number;
-    amenities?: Array<{ label: string }>;
-  }>;
-  reviews?: Array<{
+  videoTour?: {
+    url: string;
+    thumbnail?: string | null;
+    durationSec?: number | null;
+  } | null;
+  amenities?: Array<{ label: string; icon?: string }>;
+  nearbyPlaces?: Array<{
     id: string;
     name: string;
-    rating: number;
-    quote: string;
-    date?: string;
+    distanceKm?: number | null;
+    driveMinutes?: number | null;
+    image?: string | null;
+    description?: string | null;
   }>;
+  checkInTime?: string | null;
+  checkOutTime?: string | null;
+  checkInLabel?: string | null;
+  checkOutLabel?: string | null;
   policies?: {
     cancellation?: {
       summary?: string | null;
@@ -75,384 +90,317 @@ export interface PropertyDetail {
     pets?: string | null;
     children?: string | null;
   } | null;
-  nearbyPlaces?: Array<{
-    id: string;
-    name: string;
-    distanceKm?: number | null;
-    driveMinutes?: number | null;
-    image?: string | null;
-    description?: string | null;
-  }>;
-  videoTour?: {
-    url: string;
-    thumbnail?: string | null;
-    durationSec?: number | null;
+  tax?: {
+    label?: string;
+    percent?: number;
+    inclusive?: boolean;
+  } | null;
+  bookingRules?: {
+    minNights?: number;
+    maxNights?: number;
+    maxRoomsPerBooking?: number;
+    maxAdvanceDays?: number;
   } | null;
   contact?: {
     phone?: string | null;
     whatsapp?: string | null;
   } | null;
-  coordinates?: {
-    lat: number;
-    lng: number;
+  roomTypes: ApiRoomType[];
+  dates?: {
+    checkIn: string;
+    checkOut: string;
+    nights: number;
   } | null;
-  mapUrl?: string | null;
+  reviews?: Array<{
+    id: string;
+    name: string;
+    rating: number;
+    quote: string;
+    photos?: string[];
+    date?: string;
+  }>;
 }
 
-export interface Hotel {
-  apiId?: string;
-  city: string;
+export interface ApiCalendarDay {
+  date: string;
+  bookable: boolean;
+  lowestRate?: number;
+  available?: number;
+  rate?: number;
+  minNights?: number | null;
+}
+
+export interface ApiPassOption {
+  passId: string;
+  passNumber: string;
   name: string;
-  kind: string;
-  noun: string;
-  place: string;
-  passNote?: string;
-  address?: string;
-  about: string;
-  highlights: string[];
-  rooms: RoomType[];
+  nightsLeft: number;
+  validUntil: string;
+  nightsNeeded: number;
+  canUse: boolean;
+  reason: string | null;
+  topUpPerNight: number;
 }
 
-export interface PassPlan {
-  id: PassId;
-  name: string;
-  nights: number;
-  days: number;
-  price: number;
-  total: number;
-  perNight: number;
-  validity: string;
-  months: number;
-  food: string;
-  combos: Array<Record<string, number>>;
-}
-
-export interface Booking {
-  id: number;
-  hotelId: HotelId;
-  roomName: string;
-  cat: "any" | null;
-  unit: string;
+export interface ApiQuote {
+  propertyId: string;
+  roomTypeId: string;
+  roomType?: { name: string; image?: string };
   checkIn: string;
   checkOut: string;
   nights: number;
-  via: "pass" | "pay";
+  rooms: number;
+  adults: number;
+  children: number;
+  availableUnits: number;
+  soldOut: boolean;
+  unavailableDates: string[];
+  pricing: {
+    currency: string;
+    roomTotal: number;
+    extrasTotal: number;
+    subtotal: number;
+    discount: number;
+    offer?: { offerId?: string; code?: string; title?: string } | null;
+    taxLabel: string;
+    taxInclusive: boolean;
+    tax: number;
+    total: number;
+    pass?: {
+      nights: number;
+      topUpPerNight: number;
+      topUpTotal: number;
+      roomValue: number;
+    } | null;
+  };
+  offer?: { code: string; applied: boolean; reason: string | null } | null;
+  pass?: {
+    applied: boolean;
+    reason: string | null;
+    passId: string | null;
+    name: string | null;
+    nights: number | null;
+    nightsLeftAfter: number | null;
+    topUpPerNight: number | null;
+  } | null;
+  passOptions: ApiPassOption[];
+  wallet?: { available: boolean; balance: number; amount: number };
+  payable: number;
+  paymentMethod: "gateway" | "pass" | "wallet";
+  cancellation?: {
+    freeCancellation: boolean;
+    freeUntil?: string;
+    summary?: string | null;
+  } | null;
 }
 
-export interface Account {
+export interface ApiBooking {
+  bookingId: string;
+  referenceCode: string | null;
+  status: string;
+  tab?: "upcoming" | "completed" | "cancelled" | null;
+  property: {
+    id: string;
+    name: string;
+    slug: string;
+    area?: string;
+    city?: string;
+    address?: string;
+    image?: string;
+    checkInLabel?: string;
+    checkOutLabel?: string;
+  };
+  roomType: {
+    id: string;
+    name: string;
+    image?: string;
+  };
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  rooms: number;
+  adults: number;
+  children: number;
+  pricing?: {
+    currency: string;
+    roomTotal: number;
+    discount: number;
+    taxLabel: string;
+    tax: number;
+    total: number;
+  };
+  pass?: {
+    passId: string;
+    passNumber?: string;
+    name: string;
+    nights: number;
+    topUpPerNight: number;
+    roomValue?: number;
+    foodDiscountPercent?: number;
+    returned?: boolean;
+    nightsReturnIfCancelled?: boolean | null;
+  } | null;
+  payment?: {
+    status: string;
+    amount: number;
+    method: string;
+    gateway?: string | null;
+    transactionId?: string | null;
+    instrument?: string | null;
+    paidAt?: string | null;
+    lastError?: string | null;
+  };
+  holdExpiresAt?: string | null;
+  holdSecondsLeft?: number | null;
+  refund?: {
+    status?: string;
+    amount?: number;
+    refundId?: string;
+  } | null;
+  refundPreview?: {
+    hoursBeforeCheckIn?: number;
+    ruleLabel?: string;
+    refundPercent?: number;
+    paid?: number;
+    refundAmount?: number;
+  } | null;
+  canCancel?: boolean;
+  canReview?: boolean;
+  review?: { rating: number; quote?: string } | null;
+}
+
+export interface ApiPassPlan {
+  code: string;
+  name: string;
+  nights: number;
+  validityMonths: number;
+  badge: string | null;
+  tagline: string | null;
+  description: string | null;
+  image: string | null;
+  perks: string[];
+  foodDiscountPercent: number;
+  price: {
+    price: number;
+    gstPercent: number;
+    gst: number;
+    roundOff: number;
+    total: number;
+  };
+  pricePerNight: number;
+  savings: {
+    minPercent: number;
+    maxPercent: number;
+  };
+}
+
+export interface ApiPassStay {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  area: string;
+  image: string;
+  roomTypes: Array<{
+    id: string;
+    name: string;
+    baseRate: number;
+    topUpPerNight: number;
+  }>;
+}
+
+export interface ApiPassCatalog {
+  enabled: boolean;
+  plans: ApiPassPlan[];
+  stays: ApiPassStay[];
+  foodDiscountAt?: string;
+  returnNightsHoursBefore?: number;
+  blackouts?: string[];
+  terms: string[];
+  faqs: Array<{ q: string; a: string }>;
+}
+
+export interface ApiUserPass {
+  passId: string;
+  passNumber: string | null;
+  state: string;
+  usable: boolean;
+  planCode?: string;
+  name: string;
+  nightsTotal: number;
+  nightsLeft: number;
+  nightsUsed?: number;
+  validFrom?: string | null;
+  validUntil: string | null;
+  daysLeft?: number;
+  foodDiscountPercent?: number;
+  price?: {
+    price: number;
+    gstPercent: number;
+    gst: number;
+    total: number;
+  };
+  payment?: {
+    status: string;
+    amount: number;
+    lastError?: string | null;
+  };
+  redemptions?: Array<{
+    bookingId?: string;
+    propertyName?: string;
+    checkIn?: string;
+    checkOut?: string;
+    nights?: number;
+    status?: string;
+  }>;
+}
+
+export interface AuthUser {
   name: string;
   email: string;
-  phone: string;
+  phoneNumber: string;
 }
-
-export interface ActivePass {
-  passId: PassId;
-  comboIdx: number;
-  left: Record<string, number>;
-  until: string;
-}
-
-export const CAT: Record<string, string> = {
-  any: "Fracspace hotels (except Abode-I)",
-};
-
-export const CAT_HOTEL: Record<string, HotelId> = { any: "goa" };
-export const CAT_ROOM: Record<string, string> = { any: "cottage" };
-
-export const HOTELS: Record<HotelId, Hotel> = {
-  goa: {
-    city: "Goa",
-    name: "One More Sunset by Fracspace",
-    kind: "Resort · Goa",
-    noun: "resort",
-    place: "Goa · [AREA / ADDRESS]",
-    about:
-      "Wood-panelled cottages set around a pool under the coconut palms, with an in-house restaurant. [ONE LINE ON THE AREA AND HOW FAR THE BEACH IS]",
-    highlights: [
-      "Swimming pool among the coconut palms",
-      "In-house restaurant",
-      "Air-conditioned, wood-panelled cottages",
-      "[AMENITY]",
-    ],
-    rooms: [
-      {
-        id: "cottage",
-        name: "Cottage",
-        cat: "any",
-        rate: 7999,
-        desc: "Air-conditioned · [BED TYPE · SLEEPS]",
-        prefix: "C",
-        start: 1,
-        count: 8,
-      },
-    ],
-  },
-  munnar: {
-    apiId: "6ae46d54639f102b30cdc1d4",
-    city: "Munnar",
-    name: "Hilltop Munnar",
-    kind: "Resort · Kerala",
-    noun: "resort",
-    place: "Munnar, Kerala · [ADDRESS]",
-    about:
-      "Wooden cottages raised on stilts along a rocky hillside, linked by walkways and stairs through the gardens. Each has its own balcony, and the higher ones look out over the valley. [ONE LINE ON WHAT GUESTS DO NEARBY]",
-    highlights: [
-      "Wooden cottages on stilts with private balconies",
-      "Valley views from the upper cottages",
-      "Landscaped gardens and walkways",
-      "In-house restaurant, 15–20% off for pass holders",
-    ],
-    rooms: [
-      {
-        id: "cottage",
-        name: "Cottage",
-        cat: "any",
-        rate: 5249,
-        desc: "[BED TYPE · SLEEPS · VIEW]",
-        prefix: "C",
-        start: 1,
-        count: 8,
-      },
-    ],
-  },
-  banjara: {
-    apiId: "6ae46d54639f102b30cdc1e5",
-    city: "Hyderabad",
-    name: "Dreamscape Banjara Hills",
-    kind: "Hotel · Hyderabad",
-    noun: "hotel",
-    place: "Banjara Hills, Hyderabad · [ADDRESS]",
-    about:
-      "A boutique city hotel in Banjara Hills with Deluxe, Luxury and Suite rooms. Rooms have wooden floors, lit feature walls behind the bed and stone-finish en-suite bathrooms, and some open onto a private balcony. [ONE LINE ON WHAT IS NEARBY]",
-    highlights: [
-      "Deluxe, Luxury and Suite rooms",
-      "Private balconies in some rooms",
-      "En-suite bathrooms with hairdryer and toiletries",
-      "TV, kettle and in-room phone",
-    ],
-    rooms: [
-      {
-        id: "deluxe",
-        name: "Deluxe Room",
-        cat: "any",
-        rate: 5000,
-        desc: "[BED TYPE · SLEEPS · SIZE]",
-        prefix: "",
-        start: 101,
-        count: 10,
-      },
-      {
-        id: "luxury",
-        name: "Luxury Room",
-        cat: "any",
-        rate: 6000,
-        desc: "[BED TYPE · SLEEPS · SIZE]",
-        prefix: "",
-        start: 201,
-        count: 6,
-      },
-      {
-        id: "suite",
-        name: "Suite",
-        cat: "any",
-        upgrade: 1500,
-        rate: 7000,
-        desc: "[BED TYPE · SLEEPS · SIZE]",
-        prefix: "",
-        start: 301,
-        count: 2,
-      },
-    ],
-  },
-  ou: {
-    apiId: "6ae46d54639f102b30cdc1ef",
-    city: "Hyderabad",
-    name: "Dreamscape OU Colony",
-    kind: "Hotel · Hyderabad",
-    noun: "hotel",
-    place: "OU Colony, Hyderabad · [ADDRESS]",
-    about:
-      "A modern city hotel in OU Colony, Hyderabad. Rooms are air-conditioned, with marble floors, upholstered headboards and full-length curtains, and there is a reception lounge on arrival. [ONE LINE ON WHAT IS NEARBY]",
-    highlights: [
-      "Air-conditioned rooms with marble floors",
-      "TV, kettle and in-room phone",
-      "Open clothes rail and drawers",
-      "Reception lounge",
-    ],
-    rooms: [
-      {
-        id: "room",
-        name: "[ROOM TYPE]",
-        cat: "any",
-        rate: 4500,
-        desc: "[BED TYPE · SLEEPS · SIZE]",
-        prefix: "",
-        start: 101,
-        count: 8,
-      },
-    ],
-  },
-  abode: {
-    apiId: "6ae46d54639f102b30cdc1dc",
-    city: "Hyderabad",
-    name: "Fracspace Abode-I",
-    kind: "Retreat · Hyderabad",
-    noun: "retreat",
-    place: "Ananta One, NH 765, Amangal, Telangana",
-    passNote: "Stay passes can't be used at Abode-I",
-    address: "Ananta One, NH 765, Amangal 509321, Telangana, India",
-    about:
-      "Red-tiled cottages set around a swimming pool, with a party lawn, a pool table and a play area for the kids. Rooms have herringbone wooden floors, panelled walls and sheer-curtained glass doors that open onto the poolside. [ONE LINE ON HOW FAR IT IS FROM HYDERABAD]",
-    highlights: ["Swimming pool", "Party lawn", "Pool table", "Kids' play area"],
-    rooms: [
-      {
-        id: "cottage",
-        name: "Cottage",
-        cat: null,
-        rate: 15000,
-        desc: "One cottage by the pool · Air-conditioned · [BED TYPE · SLEEPS]",
-        prefix: "A",
-        start: 1,
-        count: 2,
-      },
-      {
-        id: "villa",
-        name: "Entire villa",
-        cat: null,
-        rate: 25000,
-        desc: "The whole property to yourselves: both cottages, pool, lawn and pool table · [SLEEPS]",
-        prefix: "V",
-        start: 1,
-        count: 1,
-      },
-    ],
-  },
-  avtara: {
-    apiId: "6ae46d54639f102b30cdc1f6",
-    city: "Goa",
-    name: "Avtara Vida",
-    kind: "Apartments · Goa",
-    noun: "property",
-    place: "Calangute, Goa · [ADDRESS]",
-    about:
-      "1BHK apartments with a kitchen and balcony, around a courtyard pool near Calangute. [ONE LINE ON THE AREA AND HOW FAR THE BEACH IS]",
-    highlights: [
-      "1BHK apartments with private balconies",
-      "Equipped kitchen",
-      "Courtyard swimming pool",
-      "Near Calangute, Goa",
-    ],
-    rooms: [
-      {
-        id: "1bhk",
-        name: "1BHK Apartment",
-        cat: "any",
-        rate: 6000,
-        desc: "Air-conditioned · Kitchen & balcony · [BED TYPE · SLEEPS]",
-        prefix: "AV",
-        start: 101,
-        count: 8,
-      },
-    ],
-  },
-};
-
-export const PASSES: PassPlan[] = [
-  {
-    id: "escape",
-    name: "Escape Pass",
-    nights: 3,
-    days: 4,
-    price: 10099,
-    total: Math.round(10099 * 1.05),
-    perNight: Math.round(10099 / 3),
-    validity: "6 months",
-    months: 6,
-    food: "15%",
-    combos: [{ any: 3 }],
-  },
-  {
-    id: "unwind",
-    name: "Unwind Pass",
-    nights: 5,
-    days: 6,
-    price: 15499,
-    total: Math.round(15499 * 1.05),
-    perNight: Math.round(15499 / 5),
-    validity: "9 months",
-    months: 9,
-    food: "20%",
-    combos: [{ any: 5 }],
-  },
-  {
-    id: "retreat",
-    name: "Retreat Pass",
-    nights: 7,
-    days: 8,
-    price: 19999,
-    total: Math.round(19999 * 1.05),
-    perNight: Math.round(19999 / 7),
-    validity: "12 months",
-    months: 12,
-    food: "20%",
-    combos: [{ any: 7 }],
-  },
-];
 
 export const SLIDES: Array<{
   img: string;
   name: string;
   place: string;
-  id: HotelId;
+  slug: string;
   pos: string;
 }> = [
   {
     img: "/assets/eebe9fc0bd88072366bead27cfb2b0d3.jpg",
     name: "One More Sunset by Fracspace",
     place: "Goa",
-    id: "goa",
+    slug: "dreamscape",
     pos: "center 48%",
   },
   {
     img: "/assets/9a11f2ff7bfd0ecc901f7c1c76e0a6ea.jpg",
-    name: "Hilltop Munnar",
+    name: "Hilltop By Fracspace",
     place: "Munnar, Kerala",
-    id: "munnar",
+    slug: "hilltop-by-fracspace",
     pos: "center 55%",
   },
   {
     img: "/assets/86b40ffd830cf6ffca5864c1d204500e.jpg",
-    name: "Dreamscape Banjara Hills",
+    name: "Dreamscape",
     place: "Hyderabad",
-    id: "banjara",
+    slug: "dreamscape",
     pos: "center 35%",
   },
   {
     img: "/assets/ccb73aaebb3a9c4a659f36bf2bca06b3.jpg",
-    name: "Fracspace Abode-I",
+    name: "Fracspace Abode",
     place: "Amangal, Hyderabad",
-    id: "abode",
+    slug: "fracspace-abode",
     pos: "center 58%",
-  },
-  {
-    img: "/assets/e70e4c6e1030a4c35f63ecc3442b9ff4.jpg",
-    name: "Hilltop Munnar",
-    place: "Munnar, Kerala",
-    id: "munnar",
-    pos: "center 40%",
-  },
-  {
-    img: "/assets/61b3609f4f9d5261b553dc4e0198a5a8.jpg",
-    name: "Dreamscape Banjara Hills",
-    place: "Hyderabad",
-    id: "banjara",
-    pos: "center",
   },
   {
     img: "/assets/avtaravida/DSC08420.webp",
     name: "Avtara Vida",
     place: "Calangute, Goa",
-    id: "avtara",
+    slug: "avtara-vida",
     pos: "center 45%",
   },
 ];
@@ -478,46 +426,4 @@ export function addDays(isoStr: string, n: number): string {
   const d = new Date(isoStr + "T00:00:00");
   d.setDate(d.getDate() + n);
   return iso(d);
-}
-
-export function addMonths(m: number): string {
-  const d = new Date();
-  d.setMonth(d.getMonth() + m);
-  return iso(d);
-}
-
-export function comboLabel(c: Record<string, number>): string {
-  return Object.keys(c)
-    .map(
-      (k) =>
-        c[k] +
-        (c[k] === 1 ? " night" : " nights") +
-        " at One More Sunset, Hilltop Munnar or the Dreamscape hotels"
-    )
-    .join(" + ");
-}
-
-export function isRoomBusy(
-  bookings: Booking[],
-  hotelId: HotelId,
-  unit: string,
-  checkIn: string,
-  nights: number
-): boolean {
-  for (let i = 0; i < nights; i++) {
-    const s = addDays(checkIn, i) + hotelId + unit;
-    let h = 0;
-    for (let j = 0; j < s.length; j++) {
-      h = (h * 31 + s.charCodeAt(j)) >>> 0;
-    }
-    if (h % 4 === 0) return true;
-  }
-  const end = addDays(checkIn, nights);
-  return bookings.some(
-    (b) =>
-      b.hotelId === hotelId &&
-      b.unit === unit &&
-      b.checkIn < end &&
-      checkIn < b.checkOut
-  );
 }

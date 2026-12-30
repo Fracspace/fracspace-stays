@@ -10,6 +10,8 @@ export function Header() {
     modal,
     menuOpen,
     loggedIn,
+    passNightsLeft,
+    passCatalog,
     msg,
     msgOk,
     goHome,
@@ -71,7 +73,7 @@ export function Header() {
           <button
             type="button"
             onClick={goHome}
-            aria-label="Fracspace Stays home"
+            aria-label="Fracspace Collective home"
             style={{
               display: "flex",
               flexDirection: "column",
@@ -105,7 +107,7 @@ export function Header() {
                 lineHeight: 1,
               }}
             >
-              STAYS
+              COLLECTIVE
             </span>
           </button>
 
@@ -126,13 +128,15 @@ export function Header() {
               >
                 Hotels &amp; resorts
               </button>
-              <button
-                type="button"
-                onClick={() => goPasses(false)}
-                style={navStyle(view === "passes")}
-              >
-                Stay passes
-              </button>
+              {(!passCatalog || passCatalog.enabled) && (
+                <button
+                  type="button"
+                  onClick={() => goPasses(false)}
+                  style={navStyle(view === "passes")}
+                >
+                  Stay passes
+                </button>
+              )}
             </span>
 
             {!loggedIn ? (
@@ -177,7 +181,7 @@ export function Header() {
                   cursor: "pointer",
                 }}
               >
-                Account
+                Account{passNightsLeft > 0 ? ` (${passNightsLeft})` : ""}
               </button>
             )}
 
@@ -251,26 +255,28 @@ export function Header() {
             >
               Hotels &amp; resorts
             </button>
-            <button
-              type="button"
-              onClick={() => goPasses(true)}
-              className="track"
-              style={{
-                minHeight: 52,
-                textAlign: "left",
-                padding: "0 16px",
-                border: "none",
-                borderTop: "1px dashed #D9C3B2",
-                background: "none",
-                fontSize: 13,
-                fontWeight: 600,
-                letterSpacing: "0.2em",
-                color: "#5A4031",
-                cursor: "pointer",
-              }}
-            >
-              Stay passes
-            </button>
+            {(!passCatalog || passCatalog.enabled) && (
+              <button
+                type="button"
+                onClick={() => goPasses(true)}
+                className="track"
+                style={{
+                  minHeight: 52,
+                  textAlign: "left",
+                  padding: "0 16px",
+                  border: "none",
+                  borderTop: "1px dashed #D9C3B2",
+                  background: "none",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  letterSpacing: "0.2em",
+                  color: "#5A4031",
+                  cursor: "pointer",
+                }}
+              >
+                Stay passes
+              </button>
+            )}
           </div>
         )}
       </header>

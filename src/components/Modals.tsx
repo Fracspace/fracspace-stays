@@ -2,16 +2,7 @@
 
 import React from "react";
 import { useStays } from "@/context/StaysContext";
-import {
-  HOTELS,
-  PASSES,
-  addDays,
-  addMonths,
-  comboLabel,
-  inr,
-  iso,
-  nice,
-} from "@/data/stays";
+import { iso } from "@/data/stays";
 import { CloseIcon } from "@/components/Icons";
 
 const firstOf = (isoStr: string) => isoStr.slice(0, 8) + "01";
@@ -26,77 +17,61 @@ export function Modals() {
   const {
     modal,
     view,
-    hotelId,
-    roomId,
+    propertyDetail,
     checkIn,
     checkOut,
     calPick,
     calMonth,
-    method,
+    calendarDays,
+    calendarLoading,
     today,
     authMode,
     authStep,
     name,
     email,
     phone,
-    loginVal,
     otp,
+    sentTo,
+    resendSeconds,
     err,
-    account,
-    buyStep,
-    passId,
-    comboIdx,
-    passLeft,
+    authLoading,
     closeModal,
     setName,
     setEmail,
     setPhone,
-    setLoginVal,
     setOtp,
-    authSwitch,
+    setAuthMode,
+    setAuthStep,
     authNext,
-    setComboIdx,
-    buyContinue,
-    buyBack,
-    payPass,
+    resendOtp,
     setCalPick,
     setCalMonth,
     pickDay,
     calClear,
-    payRoom,
   } = useStays();
 
   if (!modal) return null;
 
-  const P = PASSES.find((p) => p.id === passId) || PASSES[0];
-  const H = HOTELS[hotelId];
-  const room = H.rooms.find((r) => r.id === roomId) || H.rooms[0];
-  const left = passLeft(room.cat);
-  const activeMethod = method === "pass" && left > 0 ? "pass" : "pay";
   const diffDays = (a: string, b: string) =>
     Math.round(
       (new Date(b + "T00:00:00").getTime() - new Date(a + "T00:00:00").getTime()) /
         86400000
     );
-  const stayN = checkIn && checkOut ? diffDays(checkIn, checkOut) : 0;
-  const nights = stayN > 0 ? stayN : 1;
 
   // Auth modal
   if (modal === "auth") {
-    const authWhere =
-      authMode === "signup" ? `+91 ${phone} and ${email}` : loginVal;
     const authTitle =
       authStep === "otp"
         ? "Enter the code"
-        : authMode === "signup"
-        ? "Verify your details"
-        : "Log in";
+        : authStep === "details"
+        ? "Create your account"
+        : "Sign in or sign up";
     const authSub =
       authStep === "otp"
-        ? `Sent to ${authWhere}.`
-        : authMode === "signup"
-        ? "Your verified email and phone become your login."
-        : "We'll send you a one-time code.";
+        ? `Code sent to ${sentTo}.`
+        : authStep === "details"
+        ? "Enter your mobile number, name, and email to get your SMS code."
+        : "We'll send a one-time code by SMS.";
 
     return (
       <div
@@ -153,8 +128,58 @@ export function Modals() {
             </button>
           </div>
 
-          {authStep === "form" && authMode === "signup" && (
+          {authStep === "form" && authMode === "phone" && (
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600, marginTop: 20 }}>
+              Mobile number
+              <span style={{ display: "flex", gap: 8 }}>
+                <span style={{ minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, display: "flex", alignItems: "center", fontWeight: 400, background: "#F8EFE8" }}>
+                  +91
+                </span>
+                <input
+                  type="tel"
+                  inputMode="numeric"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  style={{ flex: 1, minWidth: 0, minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontWeight: 400 }}
+                />
+              </span>
+            </label>
+          )}
+
+          {authStep === "form" && authMode === "email" && (
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600, marginTop: 20 }}>
+              Email
+              <input
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                style={{ minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontWeight: 400 }}
+              />
+            </label>
+          )}
+
+          {authStep === "details" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 14, marginTop: 20 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
+                Mobile number
+                <span style={{ display: "flex", gap: 8 }}>
+                  <span style={{ minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, display: "flex", alignItems: "center", fontWeight: 400, background: "#F8EFE8" }}>
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    style={{ flex: 1, minWidth: 0, minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontWeight: 400 }}
+                  />
+                </span>
+              </label>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
                 Full name
                 <input
@@ -175,43 +200,13 @@ export function Modals() {
                   style={{ minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontWeight: 400 }}
                 />
               </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600 }}>
-                Mobile number
-                <span style={{ display: "flex", gap: 8 }}>
-                  <span style={{ minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, display: "flex", alignItems: "center", fontWeight: 400, background: "#F8EFE8" }}>
-                    +91
-                  </span>
-                  <input
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel-national"
-                    maxLength={10}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    style={{ flex: 1, minWidth: 0, minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontWeight: 400 }}
-                  />
-                </span>
-              </label>
             </div>
-          )}
-
-          {authStep === "form" && authMode === "login" && (
-            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600, marginTop: 20 }}>
-              Email or mobile number
-              <input
-                type="text"
-                autoComplete="username"
-                value={loginVal}
-                onChange={(e) => setLoginVal(e.target.value)}
-                style={{ minHeight: 48, padding: "0 14px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontWeight: 400 }}
-              />
-            </label>
           )}
 
           {authStep === "otp" && (
             <>
               <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 600, marginTop: 20 }}>
-                One-time code
+                6-digit code
                 <input
                   type="text"
                   inputMode="numeric"
@@ -222,9 +217,25 @@ export function Modals() {
                   style={{ minHeight: 56, padding: "0 16px", border: "1.5px solid #D9C3B2", borderRadius: 10, fontSize: 24, letterSpacing: "0.3em", fontWeight: 600 }}
                 />
               </label>
-              <p style={{ margin: "10px 0 0", fontSize: 14, color: "#7A604F" }}>
-                Prototype: use code 123456.
-              </p>
+              <div style={{ marginTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 14, color: "#7A604F" }}>
+                <span>Valid for 10 minutes</span>
+                <button
+                  type="button"
+                  disabled={resendSeconds > 0 || authLoading}
+                  onClick={resendOtp}
+                  style={{
+                    border: "none",
+                    background: "none",
+                    padding: 0,
+                    color: resendSeconds > 0 ? "#A0806A" : "#6B4F3A",
+                    fontWeight: 600,
+                    cursor: resendSeconds > 0 ? "default" : "pointer",
+                    textDecoration: resendSeconds > 0 ? "none" : "underline",
+                  }}
+                >
+                  {resendSeconds > 0 ? `Resend in ${resendSeconds}s` : "Resend code"}
+                </button>
+              </div>
             </>
           )}
 
@@ -236,6 +247,7 @@ export function Modals() {
 
           <button
             type="button"
+            disabled={authLoading}
             onClick={authNext}
             style={{
               width: "100%",
@@ -247,16 +259,60 @@ export function Modals() {
               color: "#FFFFFF",
               fontWeight: 600,
               fontSize: 16,
-              cursor: "pointer",
+              cursor: authLoading ? "wait" : "pointer",
+              opacity: authLoading ? 0.7 : 1,
             }}
           >
-            {authStep === "otp" ? "Verify" : "Send OTP"}
+            {authLoading
+              ? authStep === "otp"
+                ? "Verifying..."
+                : "Sending code..."
+              : authStep === "otp"
+              ? "Verify"
+              : "Send code"}
           </button>
 
           {authStep === "form" && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
+              <button
+                type="button"
+                onClick={() => setAuthMode(authMode === "phone" ? "email" : "phone")}
+                style={{
+                  width: "100%",
+                  minHeight: 40,
+                  border: "none",
+                  background: "none",
+                  color: "#85654D",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {authMode === "phone"
+                  ? "Log in with email instead"
+                  : "Use mobile number instead"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAuthStep("details")}
+                style={{
+                  width: "100%",
+                  minHeight: 40,
+                  border: "none",
+                  background: "none",
+                  color: "#6B4F3A",
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                New here? Sign up
+              </button>
+            </div>
+          )}
+
+          {authStep === "details" && (
             <button
               type="button"
-              onClick={authSwitch}
+              onClick={() => setAuthStep("form")}
               style={{
                 width: "100%",
                 minHeight: 44,
@@ -268,173 +324,8 @@ export function Modals() {
                 cursor: "pointer",
               }}
             >
-              {authMode === "signup"
-                ? "Already booked with us? Log in"
-                : "New here? Sign up with email and phone"}
+              Already have an account? Sign in
             </button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  // Buy pass modal
-  if (modal === "buy") {
-    return (
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: "rgba(60, 38, 24, 0.6)",
-          zIndex: 50,
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "center",
-          padding: "40px 16px",
-          overflowY: "auto",
-        }}
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="buy-title"
-          style={{
-            background: "#FFFFFF",
-            borderRadius: 20,
-            width: "100%",
-            maxWidth: 760,
-            padding: 30,
-            boxShadow: "0 24px 60px rgba(60, 38, 24, 0.35)",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
-            <div>
-              <div style={{ fontSize: 14, color: "#7A604F" }}>
-                {P.name} · {P.nights} nights
-              </div>
-              <h2 id="buy-title" style={{ margin: "6px 0 0", fontFamily: "var(--font-montserrat)", fontWeight: 700, fontSize: 28 }}>
-                {buyStep === "combo" ? "Your stay pass" : "Review and pay"}
-              </h2>
-            </div>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={closeModal}
-              style={{
-                flex: "none",
-                width: 44,
-                height: 44,
-                borderRadius: 10,
-                border: "1px solid #EAD9CC",
-                background: "#FFFFFF",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <CloseIcon />
-            </button>
-          </div>
-
-          {buyStep === "combo" ? (
-            <>
-              <fieldset style={{ border: "none", padding: 0, margin: "20px 0 0" }}>
-                <legend style={{ fontSize: "15.5px", color: "#7A604F", padding: 0, marginBottom: 12 }}>
-                  Your {P.nights} nights work at One More Sunset, Hilltop Munnar and
-                  both Dreamscape hotels (not Fracspace Abode-I). A suite at
-                  Dreamscape Banjara Hills is ₹1,500 extra.
-                </legend>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 10 }}>
-                  {P.combos.map((c, i) => (
-                    <label
-                      key={i}
-                      style={{
-                        display: "flex",
-                        gap: 12,
-                        alignItems: "flex-start",
-                        padding: "14px 16px",
-                        borderRadius: 12,
-                        cursor: "pointer",
-                        border: comboIdx === i ? "2px solid #6B4F3A" : "1px solid #EAD9CC",
-                        background: comboIdx === i ? "#F6E9E0" : "#FFFFFF",
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name="combo"
-                        checked={comboIdx === i}
-                        onChange={() => setComboIdx(i)}
-                        style={{ width: 20, height: 20, accentColor: "#6B4F3A", flex: "none", margin: "2px 0 0" }}
-                      />
-                      <span style={{ fontSize: "15.5px", lineHeight: 1.45 }}>{comboLabel(c)}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", marginTop: 24 }}>
-                <span style={{ fontSize: 16 }}>
-                  {inr(P.total)} <span style={{ color: "#7A604F" }}>incl. GST</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={buyContinue}
-                  style={{
-                    minHeight: 52,
-                    padding: "0 28px",
-                    borderRadius: 12,
-                    border: "none",
-                    background: "#6B4F3A",
-                    color: "#FFFFFF",
-                    fontWeight: 600,
-                    fontSize: 16,
-                    cursor: "pointer",
-                  }}
-                >
-                  Continue
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <div style={{ marginTop: 18, display: "flex", alignItems: "center", gap: 10, padding: "12px 14px", borderRadius: 10, background: "#E7F3EC", color: "#1F5E3D", fontSize: 15 }}>
-                <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-                  <path d="M4 10.5l4 4 8-9" stroke="#1F7A4D" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Verified +91 {account?.phone || ""} and {account?.email || ""}
-              </div>
-              <dl style={{ margin: "20px 0 0", display: "grid", gridTemplateColumns: "1fr auto", gap: "12px 20px", fontSize: 16 }}>
-                <dt style={{ color: "#7A604F" }}>{P.name}</dt>
-                <dd style={{ margin: 0, textAlign: "right" }}>{inr(P.price)}</dd>
-                <dt style={{ color: "#7A604F" }}>Use at</dt>
-                <dd style={{ margin: 0, textAlign: "right" }}>{comboLabel(P.combos[comboIdx])}</dd>
-                <dt style={{ color: "#7A604F" }}>GST 5%</dt>
-                <dd style={{ margin: 0, textAlign: "right" }}>{inr(P.total - P.price)}</dd>
-                <dt style={{ fontWeight: 700, borderTop: "1px solid #EAD9CC", paddingTop: 12 }}>Total</dt>
-                <dd style={{ margin: 0, textAlign: "right", fontWeight: 700, borderTop: "1px solid #EAD9CC", paddingTop: 12 }}>
-                  {inr(P.total)}
-                </dd>
-              </dl>
-              <p style={{ margin: "14px 0 0", fontSize: 14, color: "#7A604F" }}>
-                Valid until {nice(addMonths(P.months))}. Payment gateway: [YOUR GATEWAY].
-              </p>
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 22, flexWrap: "wrap" }}>
-                <button
-                  type="button"
-                  onClick={buyBack}
-                  style={{ minHeight: 52, padding: "0 20px", borderRadius: 12, border: "1.5px solid #D9C3B2", background: "#FFFFFF", color: "#3A2A21", fontWeight: 600, cursor: "pointer" }}
-                >
-                  Back
-                </button>
-                <button
-                  type="button"
-                  onClick={payPass}
-                  style={{ minHeight: 54, padding: "0 30px", borderRadius: 12, border: "none", background: "#6B4F3A", color: "#FFFFFF", fontWeight: 600, fontSize: 16, cursor: "pointer" }}
-                >
-                  Pay {inr(P.total)}
-                </button>
-              </div>
-            </>
           )}
         </div>
       </div>
@@ -443,9 +334,6 @@ export function Modals() {
 
   // Date calendar modal
   if (modal === "cal") {
-    const checkOutMax =
-      activeMethod === "pass" && checkIn && left > 0 ? addDays(checkIn, left) : "";
-    const calMax = view === "hotel" ? checkOutMax : "";
     const calStart = calMonth || firstOf(checkIn || today);
     const prevOff = calStart <= firstOf(today);
     const calN = checkIn && checkOut ? diffDays(checkIn, checkOut) : 0;
@@ -506,9 +394,12 @@ export function Modals() {
         const isIn = dIso === checkIn;
         const isOut = dIso === checkOut;
         const inRange = !!(checkIn && checkOut && dIso > checkIn && dIso < checkOut);
-        const off =
-          dIso < today ||
-          !!(calPick === "out" && checkIn && dIso > checkIn && calMax && dIso > calMax);
+        const dayInfo = view === "hotel" ? calendarDays[dIso] : undefined;
+        // A checkout day may be a sold-out night: guest doesn't sleep there.
+        const isPickingCheckout = calPick === "out" && checkIn && dIso > checkIn;
+        const soldOutNight =
+          dayInfo !== undefined && dayInfo.bookable === false && !isPickingCheckout;
+        const off = dIso < today || soldOutNight;
 
         const st: React.CSSProperties = {
           height: 44,
@@ -528,7 +419,12 @@ export function Modals() {
               : inRange
               ? 0
               : 999,
-          textDecoration: dIso === today && !isIn && !isOut ? "underline" : "none",
+          textDecoration:
+            dIso === today && !isIn && !isOut
+              ? "underline"
+              : soldOutNight
+              ? "line-through"
+              : "none",
           textUnderlineOffset: "4px",
         };
 
@@ -586,15 +482,10 @@ export function Modals() {
             overflow: "hidden",
           }}
         >
-          <svg aria-hidden="true" viewBox="0 0 400 40" style={{ position: "absolute", top: 18, right: 70, width: 220, height: 30, opacity: 0.5 }}>
-            <path d="M4 30 C 90 4, 200 40, 330 12" fill="none" stroke="#C29A7E" strokeWidth="1.4" strokeDasharray="3 6" />
-            <path d="M330 12l14-4-6 13-2-6z" fill="none" stroke="#C29A7E" strokeWidth="1.4" strokeLinejoin="round" />
-          </svg>
-
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
             <div>
               <span className="track" style={{ fontSize: 11, fontWeight: 600, color: "#85654D" }}>
-                {view === "hotel" ? H.name : "Fracspace Stays"}
+                {view === "hotel" && propertyDetail ? propertyDetail.name : "Fracspace Collective"}
               </span>
               <h2 id="cal-title" style={{ margin: "8px 0 0", fontFamily: "var(--font-montserrat)", fontWeight: 300, fontSize: 28, color: "#3B2A20" }}>
                 {calPick === "out" && checkIn ? "Now pick your check-out" : "When do you arrive?"}
@@ -657,10 +548,10 @@ export function Modals() {
               </svg>
             </button>
             <span aria-live="polite" style={{ fontSize: 14, color: "#7A604F" }}>
-              {calPick === "out" && checkIn
-                ? calMax
-                  ? `Pass nights allow up to ${nice(calMax)}`
-                  : "Tap your check-out date"
+              {calendarLoading
+                ? "Checking availability..."
+                : calPick === "out" && checkIn
+                ? "Tap your check-out date"
                 : "Tap your check-in date"}
             </span>
             <button
@@ -738,104 +629,6 @@ export function Modals() {
               Done
             </button>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Room payment modal
-  if (modal === "roompay") {
-    return (
-      <div
-        style={{
-          position: "fixed",
-          inset: 0,
-          background: "rgba(60, 38, 24, 0.6)",
-          zIndex: 50,
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "center",
-          padding: "64px 16px",
-          overflowY: "auto",
-        }}
-      >
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="rp-title"
-          style={{
-            background: "#FFFFFF",
-            borderRadius: 20,
-            width: "100%",
-            maxWidth: 520,
-            padding: 30,
-            boxShadow: "0 24px 60px rgba(60, 38, 24, 0.35)",
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16 }}>
-            <h2 id="rp-title" style={{ margin: 0, fontFamily: "var(--font-montserrat)", fontWeight: 700, fontSize: 28 }}>
-              Review and pay
-            </h2>
-            <button
-              type="button"
-              aria-label="Close"
-              onClick={closeModal}
-              style={{
-                flex: "none",
-                width: 44,
-                height: 44,
-                borderRadius: 10,
-                border: "1px solid #EAD9CC",
-                background: "#FFFFFF",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <CloseIcon />
-            </button>
-          </div>
-
-          <dl style={{ margin: "20px 0 0", display: "grid", gridTemplateColumns: "auto 1fr", gap: "12px 20px", fontSize: 16 }}>
-            <dt style={{ color: "#7A604F" }}>Hotel</dt>
-            <dd style={{ margin: 0, textAlign: "right" }}>{H.name}</dd>
-            <dt style={{ color: "#7A604F" }}>Room</dt>
-            <dd style={{ margin: 0, textAlign: "right" }}>{room.name} · assigned at check-in</dd>
-            <dt style={{ color: "#7A604F" }}>Dates</dt>
-            <dd style={{ margin: 0, textAlign: "right" }}>
-              {checkIn ? `${nice(checkIn)} → ${nice(addDays(checkIn, nights))}` : ""}
-            </dd>
-            <dt style={{ color: "#7A604F" }}>Room charges</dt>
-            <dd style={{ margin: 0, textAlign: "right" }}>
-              {inr(room.rate)} × {nights} = {inr(room.rate * nights)}
-            </dd>
-            <dt style={{ color: "#7A604F" }}>Taxes</dt>
-            <dd style={{ margin: 0, textAlign: "right" }}>[GST %]</dd>
-            <dt style={{ fontWeight: 700, borderTop: "1px solid #EAD9CC", paddingTop: 12 }}>Total</dt>
-            <dd style={{ margin: 0, textAlign: "right", fontWeight: 700, borderTop: "1px solid #EAD9CC", paddingTop: 12 }}>
-              {inr(room.rate * nights)} + GST
-            </dd>
-          </dl>
-
-          <button
-            type="button"
-            onClick={payRoom}
-            style={{
-              width: "100%",
-              minHeight: 54,
-              marginTop: 24,
-              borderRadius: 12,
-              border: "none",
-              background: "#6B4F3A",
-              color: "#FFFFFF",
-              fontWeight: 600,
-              fontSize: 16,
-              cursor: "pointer",
-            }}
-          >
-            Pay and confirm
-          </button>
         </div>
       </div>
     );

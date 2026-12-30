@@ -23,7 +23,7 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-  title: "Fracspace Stays",
+  title: "Fracspace Collective",
   description:
     "Five Fracspace properties across Goa, Munnar and Hyderabad. Book a night, or buy your nights ahead with a stay pass.",
 };

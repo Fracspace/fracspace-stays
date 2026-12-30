@@ -4,7 +4,16 @@ import React from "react";
 import { useStays } from "@/context/StaysContext";
 
 export function Footer() {
-  const { goHome, goHotels, goPasses, goLegal, openLogin, openHotel } = useStays();
+  const {
+    properties,
+    passCatalog,
+    goHome,
+    goHotels,
+    goPasses,
+    goLegal,
+    openLogin,
+    openHotel,
+  } = useStays();
 
   return (
     <footer
@@ -53,7 +62,7 @@ export function Footer() {
           <button
             type="button"
             onClick={goHome}
-            aria-label="Fracspace Stays home"
+            aria-label="Fracspace Collective home"
             style={{
               display: "inline-flex",
               flexDirection: "column",
@@ -87,7 +96,7 @@ export function Footer() {
                 color: "#F3DCCB",
               }}
             >
-              STAYS
+              COLLECTIVE
             </span>
           </button>
 
@@ -107,7 +116,7 @@ export function Footer() {
           >
             <a
               href="#"
-              aria-label="Fracspace Stays on Instagram"
+              aria-label="Fracspace Collective on Instagram"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -137,7 +146,7 @@ export function Footer() {
             </a>
             <a
               href="#"
-              aria-label="Fracspace Stays on Facebook"
+              aria-label="Fracspace Collective on Facebook"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -167,7 +176,7 @@ export function Footer() {
               href="https://wa.me/919880626111"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Chat with Fracspace Stays on WhatsApp"
+              aria-label="Chat with Fracspace Collective on WhatsApp"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -196,7 +205,7 @@ export function Footer() {
             </a>
             <a
               href="#"
-              aria-label="Fracspace Stays on YouTube"
+              aria-label="Fracspace Collective on YouTube"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -263,15 +272,17 @@ export function Footer() {
                 Hotels &amp; resorts
               </button>
             </li>
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => goPasses(false)}
-              >
-                Stay passes
-              </button>
-            </li>
+            {(!passCatalog || passCatalog.enabled) && (
+              <li>
+                <button
+                  type="button"
+                  className="flink"
+                  onClick={() => goPasses(false)}
+                >
+                  Stay passes
+                </button>
+              </li>
+            )}
             <li>
               <button type="button" className="flink" onClick={openLogin}>
                 Log in
@@ -314,60 +325,17 @@ export function Footer() {
               gap: 4,
             }}
           >
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => openHotel("goa")}
-              >
-                One More Sunset, Goa
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => openHotel("munnar")}
-              >
-                Hilltop Munnar
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => openHotel("banjara")}
-              >
-                Dreamscape Banjara Hills
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => openHotel("ou")}
-              >
-                Dreamscape OU Colony
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => openHotel("abode")}
-              >
-                Fracspace Abode-I
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                className="flink"
-                onClick={() => openHotel("avtara")}
-              >
-                Avtara Vida, Goa
-              </button>
-            </li>
+            {properties.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className="flink"
+                  onClick={() => openHotel(p.slug)}
+                >
+                  {p.name}
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
 
@@ -474,7 +442,7 @@ export function Footer() {
           color: "#B89B86",
         }}
       >
-        <span>© 2026 Fracspace Stays. All rights reserved.</span>
+        <span>© 2026 Fracspace Collective. All rights reserved.</span>
         <span className="ital" style={{ fontSize: 16 }}>
           Every stay, one set of nights.
         </span>

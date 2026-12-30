@@ -20,7 +20,7 @@ const LEGAL_CONTENT: Record<
       {
         heading: "1. Overview",
         body: [
-          "Welcome to Fracspace Stays. By accessing our website, purchasing a Stay Pass, or booking a room at any Fracspace property, you agree to these Terms of Service.",
+          "Welcome to Fracspace Collective. By accessing our website, purchasing a Stay Pass, or booking a room at any Fracspace property, you agree to these Terms of Service.",
         ],
       },
       {
@@ -48,7 +48,7 @@ const LEGAL_CONTENT: Record<
       {
         heading: "5. Guest Conduct",
         body: [
-          "Guests are expected to respect property rules, quiet hours, and fellow visitors. Fracspace Stays reserves the right to recover costs for any damage to property during a stay.",
+          "Guests are expected to respect property rules, quiet hours, and fellow visitors. Fracspace Collective reserves the right to recover costs for any damage to property during a stay.",
         ],
       },
       {
@@ -80,7 +80,7 @@ const LEGAL_CONTENT: Record<
       {
         heading: "3. Payments",
         body: [
-          "Online payments are processed through our designated payment gateway partner. Fracspace Stays does not store your full card or banking credentials.",
+          "Online payments are processed through our designated payment gateway partner. Fracspace Collective does not store your full card or banking credentials.",
         ],
       },
       {
