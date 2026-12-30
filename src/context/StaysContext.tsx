@@ -143,11 +143,17 @@ const StaysContext = createContext<StaysContextValue | null>(null);
 
 const firstOf = (isoStr: string) => isoStr.slice(0, 8) + "01";
 
-export function StaysProvider({ children }: { children: React.ReactNode }) {
+export function StaysProvider({
+  children,
+  initialView = "home",
+}: {
+  children: React.ReactNode;
+  initialView?: ViewId;
+}) {
   const today = iso(new Date());
 
   const [state, setState] = useState<StaysState>({
-    view: "home",
+    view: initialView,
     hotelSlug: "",
     qHotel: "",
     slide: 0,
@@ -336,10 +342,20 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("pageshow", onPageShow);
 
+    const onPopState = () => {
+      if (window.location.pathname === "/passes") {
+        patch({ view: "passes", modal: null, menuOpen: false, msg: "" });
+      } else {
+        patch({ view: "home", modal: null, menuOpen: false, msg: "" });
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+
     return () => {
       clearInterval(timer);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("popstate", onPopState);
       mq.removeEventListener("change", onMq);
     };
   }, [patch]);
@@ -563,8 +579,15 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
     [state.bookingsTab, patch]
   );
 
+  const syncPath = useCallback((target: "/" | "/passes") => {
+    if (typeof window !== "undefined" && window.location.pathname !== target) {
+      window.history.pushState(null, "", target);
+    }
+  }, []);
+
   const openHotel = useCallback(
     (slugOrId: string, roomId?: string | null) => {
+      syncPath("/");
       patch({
         view: "hotel",
         hotelSlug: slugOrId,
@@ -580,15 +603,17 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
       });
       loadProperty(slugOrId, state.checkIn, state.checkOut, roomId);
     },
-    [patch, loadProperty, state.checkIn, state.checkOut]
+    [patch, loadProperty, state.checkIn, state.checkOut, syncPath]
   );
 
   const goHome = useCallback(() => {
+    syncPath("/");
     patch({ view: "home", modal: null, menuOpen: false, msg: "" });
-  }, [patch]);
+  }, [patch, syncPath]);
 
   const goHotels = useCallback(
     (closeMenuFirst = false) => {
+      syncPath("/");
       patch({
         view: "home",
         modal: null,
@@ -600,11 +625,12 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
         if (el) el.scrollIntoView({ behavior: "smooth" });
       }, 60);
     },
-    [patch, state.menuOpen]
+    [patch, state.menuOpen, syncPath]
   );
 
   const goPasses = useCallback(
     (closeMenuFirst = false) => {
+      syncPath("/passes");
       patch({
         view: "passes",
         modal: null,
@@ -612,19 +638,21 @@ export function StaysProvider({ children }: { children: React.ReactNode }) {
         msg: "",
       });
     },
-    [patch, state.menuOpen]
+    [patch, state.menuOpen, syncPath]
   );
 
   const goAccount = useCallback(() => {
+    syncPath("/");
     patch({ view: "account", modal: null, menuOpen: false });
     refreshAccountData();
-  }, [patch, refreshAccountData]);
+  }, [patch, refreshAccountData, syncPath]);
 
   const goLegal = useCallback(
     (v: "terms" | "privacy" | "cancellation") => {
+      syncPath("/");
       patch({ view: v, modal: null, menuOpen: false, msg: "" });
     },
-    [patch]
+    [patch, syncPath]
   );
 
   const openLogin = useCallback(() => {

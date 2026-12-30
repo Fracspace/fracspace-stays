@@ -225,11 +225,10 @@ export function PassesView() {
 
               const points = [
                 ...(p.perks || []),
+                "Use at One More Sunset, Avtara Vida, Hilltop Munnar and both Dreamscape hotels",
+                "Top-ups: Banjara Hills suite +₹1,000, Avtara Vida pool 1BHK +₹1,500, One More Sunset +₹2,000",
                 "Split your nights across trips, even 1 night at a time",
                 `Valid for ${p.validityMonths} months`,
-                ...(p.foodDiscountPercent > 0 && passCatalog?.foodDiscountAt
-                  ? [`${p.foodDiscountPercent}% off food at ${passCatalog.foodDiscountAt}`]
-                  : []),
               ];
 
               return (
