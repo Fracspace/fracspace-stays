@@ -35,6 +35,25 @@ function StampIcon({ city }: { city: string }) {
   );
 }
 
+const CARD_BLURBS: Record<string, string> = {
+  dreamscape:
+    "Refined city suites in the heart of Banjara Hills, designed for effortless workations and quiet weekends.",
+  "dreamscape-ou-colony":
+    "Calm, contemporary executive stays tucked inside a leafy Hyderabad neighbourhood.",
+  "fracspace-abode":
+    "A private poolside villa retreat near Hyderabad, made for unhurried group getaways.",
+  "hilltop-by-fracspace":
+    "Misty hillside cottages overlooking Munnar's tea valleys, with crisp mountain mornings.",
+  "avtara-vida":
+    "Sun-drenched coastal suites near Goa's beaches, with private pool options.",
+  "one-more-sunset-by-fracspace":
+    "Laid-back coastal cottages in Ashvem, Mandrem — where every evening slows down.",
+  "eleven-views":
+    "An intimate hillside escape in Munnar framed by sweeping valley views.",
+  "alleppey-backwater-resort":
+    "Serene waterfront stays along Alleppey's tranquil backwaters.",
+};
+
 export function HomeView() {
   const [cityFilter, setCityFilter] = useState<string>("all");
   const {
@@ -1261,6 +1280,60 @@ export function HomeView() {
                     </svg>
                     <span>{prop.location}</span>
                   </p>
+
+                  <p
+                    style={{
+                      margin: "18px 0 0",
+                      fontSize: 15,
+                      lineHeight: 1.6,
+                      color: "#6E5544",
+                      maxWidth: 460,
+                    }}
+                  >
+                    {CARD_BLURBS[prop.slug] ||
+                      `Thoughtfully curated Fracspace stay in ${prop.city}, with instant booking and concierge support.`}
+                  </p>
+
+                  <div
+                    style={{
+                      marginTop: 18,
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 8,
+                    }}
+                  >
+                    {["Curated Stay", "Instant Confirmation"].map((chip) => (
+                      <span
+                        key={chip}
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 500,
+                          padding: "5px 12px",
+                          borderRadius: 999,
+                          background: "#FBF5F0",
+                          border: "1px solid #EAD9CC",
+                          color: "#6B4F3A",
+                        }}
+                      >
+                        {chip}
+                      </span>
+                    ))}
+                    {passCatalog?.enabled &&
+                      passCatalog.stays?.some((s) => s.id === prop.id) && (
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 600,
+                            padding: "5px 12px",
+                            borderRadius: 999,
+                            background: "#F3DCCB",
+                            color: "#5A4031",
+                          }}
+                        >
+                          Stay Pass Accepted
+                        </span>
+                      )}
+                  </div>
                 </div>
 
                 <div
