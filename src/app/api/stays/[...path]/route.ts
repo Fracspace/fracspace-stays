@@ -47,12 +47,24 @@ async function handle(
   let body: Record<string, unknown> | undefined;
   if (req.method !== "GET") {
     body = await req.json().catch(() => ({}));
-    if (PAYS.test(path))
+    if (PAYS.test(path)) {
+      const host =
+        req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+      const proto =
+        req.headers.get("x-forwarded-proto") ??
+        (host?.startsWith("localhost") ? "http" : "https");
+      const fallbackOrigin = host
+        ? `${proto}://${host}`
+        : new URL(req.url).origin;
+      const siteUrl = (
+        process.env.NEXT_PUBLIC_SITE_URL || fallbackOrigin
+      ).replace(/\/+$/, "");
       body = {
         ...body,
         channel: "web",
-        returnUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/pay/return`,
+        returnUrl: `${siteUrl}/pay/return`,
       };
+    }
     if (path === "holds") body = { ...body, channel: "web" };
   }
   const { status, json } = await stays(
