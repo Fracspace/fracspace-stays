@@ -111,36 +111,65 @@ export function PassesView() {
             textAlign: "left",
           }}
         >
-          <p
-            className="track"
+          <div
+            className="pass-hero-1"
             style={{
-              margin: 0,
-              fontSize: 12.5,
-              fontWeight: 500,
-              letterSpacing: "0.34em",
-              color: "#EBD7C8",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 9,
+              padding: "7px 16px",
+              borderRadius: 999,
+              background: "rgba(255, 241, 226, 0.14)",
+              border: "1px solid rgba(231, 185, 138, 0.45)",
+              backdropFilter: "blur(8px)",
+              fontSize: 11.5,
+              fontWeight: 600,
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+              color: "#F7DFC6",
             }}
           >
+            <span
+              className="pass-hero-dot"
+              aria-hidden="true"
+              style={{
+                width: 7,
+                height: 7,
+                borderRadius: "50%",
+                background: "#E7B98A",
+                boxShadow: "0 0 10px rgba(231, 185, 138, 0.9)",
+              }}
+            />
             Stay passes
-          </p>
+          </div>
           <h1
+            className="pass-hero-2"
             style={{
               margin: "20px 0 0",
               fontFamily: "var(--font-montserrat)",
               fontWeight: 300,
-              fontSize: "clamp(34px, 4.4vw, 56px)",
-              lineHeight: 1.12,
+              fontSize: "clamp(24px, 3vw, 40px)",
+              lineHeight: 1.16,
               letterSpacing: "-0.01em",
-              maxWidth: 740,
+              maxWidth: 640,
               color: "#FFFFFF",
+              textShadow: "0 4px 24px rgba(0, 0, 0, 0.28)",
             }}
           >
             From a quick weekend break to a slow week away, your pass fits{" "}
-            <strong style={{ fontWeight: 600 }}>every kind of trip.</strong>
+            <strong
+              className="pass-hero-accent"
+              style={{
+                fontWeight: 600,
+              }}
+            >
+              every kind of trip.
+            </strong>
           </h1>
           <p
+            className="pass-hero-3"
             style={{
-              margin: "20px 0 0",
+              margin: "18px 0 0",
               fontSize: "clamp(16px, 1.5vw, 18.5px)",
               lineHeight: 1.5,
               color: "#F2E4D8",

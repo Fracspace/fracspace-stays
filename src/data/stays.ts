@@ -406,7 +406,7 @@ export const SLIDES: Array<{
 ];
 
 export function inr(n: number): string {
-  return "₹" + Number(n).toLocaleString("en-IN");
+  return "₹" + Math.round(Number(n)).toLocaleString("en-IN");
 }
 
 export function iso(d: Date): string {

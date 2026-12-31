@@ -4,8 +4,11 @@
   --font-cormorant: "Cormorant Garamond", Georgia, serif;
 }
 
+html,
 body {
   margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
   background: #F8EFE8;
   color: #3A2A21;
   font-family: var(--font-poppins);
@@ -313,6 +316,76 @@ select:focus-visible {
   .float-photo,
   .float-stamp,
   .float-seal {
+    animation: none;
+  }
+}
+
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmerGold {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes pulseDot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.35);
+  }
+}
+
+.pass-hero-1 {
+  animation: heroFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pass-hero-2 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.pass-hero-3 {
+  animation: heroFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+.pass-hero-accent {
+  background: linear-gradient(120deg, #fff1e2 0%, #e7b98a 40%, #f8dec2 70%, #fff1e2 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmerGold 6s ease-in-out infinite;
+}
+
+.pass-hero-dot {
+  animation: pulseDot 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pass-hero-1,
+  .pass-hero-2,
+  .pass-hero-3,
+  .pass-hero-accent,
+  .pass-hero-dot {
     animation: none;
   }
 }

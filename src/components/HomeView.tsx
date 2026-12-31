@@ -196,9 +196,9 @@ export function HomeView() {
               margin: "22px 0 0",
               fontFamily: "var(--font-montserrat)",
               fontWeight: 300,
-              fontSize: "clamp(42px, 6vw, 84px)",
-              lineHeight: 1.05,
-              letterSpacing: "0.12em",
+              fontSize: "clamp(28px, 4.4vw, 62px)",
+              lineHeight: 1.08,
+              letterSpacing: "0.10em",
               textTransform: "uppercase",
               textShadow: "0 2px 30px rgba(0, 0, 0, 0.25)",
             }}

@@ -10,12 +10,11 @@ interface Section {
 
 const LEGAL_CONTENT: Record<
   "terms" | "privacy" | "cancellation",
-  { eyebrow: string; title: string; updated: string; sections: Section[] }
+  { eyebrow: string; title: string; sections: Section[] }
 > = {
   terms: {
     eyebrow: "Legal",
     title: "Terms of service",
-    updated: "Last updated: December 2026",
     sections: [
       {
         heading: "1. Overview",
@@ -36,13 +35,12 @@ const LEGAL_CONTENT: Record<
           "Stay Passes (Escape 3 nights, Unwind 5 nights, Retreat 7 nights) are valid from the date of purchase for 6, 9, or 12 months respectively.",
           "Pass nights may be redeemed at One More Sunset (Goa), Avtara Vida (Calangute, Goa), Hilltop Munnar, Dreamscape Banjara Hills, and Dreamscape OU Colony. Stay Passes cannot be used at Fracspace Abode-I.",
           "Suites at Dreamscape Banjara Hills require an upgrade fee of ₹1,500 per night when booked with pass nights.",
-          "Pass holder food and beverage discounts (15% for Escape, 20% for Unwind and Retreat) apply at the Hilltop Munnar restaurant.",
         ],
       },
       {
         heading: "4. Pricing & Taxes",
         body: [
-          "All prices are listed in Indian Rupees (INR). Applicable GST (5% on Stay Passes and standard accommodation taxes on room bookings) is added at checkout.",
+          "All prices are listed in Indian Rupees (INR). Applicable accommodation taxes on room bookings are shown at checkout.",
         ],
       },
       {
@@ -62,7 +60,6 @@ const LEGAL_CONTENT: Record<
   privacy: {
     eyebrow: "Legal",
     title: "Privacy policy",
-    updated: "Last updated: December 2026",
     sections: [
       {
         heading: "1. Information We Collect",
@@ -100,7 +97,6 @@ const LEGAL_CONTENT: Record<
   cancellation: {
     eyebrow: "Legal",
     title: "Cancellation & refund policy",
-    updated: "Last updated: December 2026",
     sections: [
       {
         heading: "1. Bookings Made with Stay Pass Nights",
@@ -187,9 +183,6 @@ export function LegalView({
         >
           {doc.title}
         </h1>
-        <p style={{ margin: "10px 0 0", fontSize: 14, color: "#7A604F" }}>
-          {doc.updated}
-        </p>
 
         <div
           style={{

@@ -16,7 +16,7 @@ function StaysApp() {
   const { view } = useStays();
 
   return (
-    <div style={{ minHeight: "100vh", background: "#F8EFE8", color: "#3A2A21" }}>
+    <div style={{ minHeight: "100vh", maxWidth: "100%", overflowX: "clip", background: "#F8EFE8", color: "#3A2A21" }}>
       <Header />
       {view === "home" && <HomeView />}
       {view === "hotel" && <HotelView />}
